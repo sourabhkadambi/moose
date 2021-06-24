@@ -8,7 +8,7 @@
 
 #include "CoupledDefectAnnihilation.h"
 
-registerMooseObject("MagpieApp", CoupledDefectAnnihilation);
+registerMooseObject("PhaseFieldApp", CoupledDefectAnnihilation);
 
 InputParameters
 CoupledDefectAnnihilation::validParams()
