@@ -89,6 +89,18 @@ PolycrystalVoronoiCoupledVoidIC::initialSetup()
   SmoothCircleBaseIC::initialSetup();
 }
 
+void
+PolycrystalVoronoiCoupledVoidIC::computeCircleRadii()
+{
+  SmoothCircleBaseIC::computeCircleRadii();
+}
+
+void
+PolycrystalVoronoiCoupledVoidIC::computeCircleCenters()
+{
+  SmoothCircleBaseIC::computeCircleCenters();
+}
+
 Real
 PolycrystalVoronoiCoupledVoidIC::value(const Point & p)
 {

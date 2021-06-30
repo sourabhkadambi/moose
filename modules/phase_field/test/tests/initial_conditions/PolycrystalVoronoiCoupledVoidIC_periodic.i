@@ -59,10 +59,10 @@
     structure_type = voids
     polycrystal_ic_uo = voronoi
   [../]
-  [./c_IC2]
-    variable = c
-    type = MultiSmoothCircleIC
-  [../]
+  # [./c_IC2]
+  #   variable = c
+  #   type = MultiSmoothCircleIC
+  # [../]
 []
 
 [UserObjects]
