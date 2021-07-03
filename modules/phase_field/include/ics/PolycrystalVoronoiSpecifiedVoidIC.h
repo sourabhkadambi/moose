@@ -11,7 +11,7 @@
 
 // #include "SmoothCircleBaseIC.h"
 #include "SpecifiedSmoothCircleIC.h"
-#include "MooseRandom.h"
+// #include "MooseRandom.h" //sbk: not required?
 #include "PolycrystalICTools.h"
 
 // Forward Declarationsc
@@ -52,16 +52,16 @@ protected:
   unsigned int _grain_num;
   std::vector<Point> _centerpoints;
 
-  /// Type for distance and point
-  struct DistancePoint
-  {
-    Real d;
-    unsigned int gr;
-  };
+  /// Type for distance and point // not req?
+  // struct DistancePoint
+  // {
+  //   Real d;
+  //   unsigned int gr;
+  // };
 
-  /// Sorts the temp_centerpoints into order of magnitude
-  struct DistancePointComparator
-  {
-    bool operator()(const DistancePoint & a, const DistancePoint & b) { return a.d < b.d; }
-  } _customLess;
+  /// Sorts the temp_centerpoints into order of magnitude // sbk: not req?
+  // struct DistancePointComparator
+  // {
+  //   bool operator()(const DistancePoint & a, const DistancePoint & b) { return a.d < b.d; }
+  // } _customLess;
 };
