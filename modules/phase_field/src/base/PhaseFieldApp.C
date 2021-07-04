@@ -65,8 +65,10 @@ associateSyntaxInner(Syntax & syntax, ActionFactory & /*action_factory*/)
                  "ICs/PolycrystalICs/PolycrystalVoronoiMultiVoidIC");
   registerSyntax("PolycrystalVoronoiSpecifiedVoidICAction",
                  "ICs/PolycrystalICs/PolycrystalVoronoiSpecifiedVoidIC");
-  registerSyntax("PolycrystalVoronoiCoupledVoidICAction",
-                  "ICs/PolycrystalICs/PolycrystalVoronoiCoupledVoidIC");
+  // registerSyntax("PolycrystalVoronoiCoupledVoidICAction",
+  //                 "ICs/PolycrystalICs/PolycrystalVoronoiCoupledVoidIC");
+  registerSyntax("PolycrystalVoronoiCoupledVoidIC2Action",
+                  "ICs/PolycrystalICs/PolycrystalVoronoiCoupledVoidIC2");
   registerSyntax("RigidBodyMultiKernelAction", "Kernels/RigidBodyMultiKernel");
   registerSyntax("Tricrystal2CircleGrainsICAction", "ICs/PolycrystalICs/Tricrystal2CircleGrainsIC");
   registerSyntax("GrandPotentialKernelAction", "Modules/PhaseField/GrandPotential");
