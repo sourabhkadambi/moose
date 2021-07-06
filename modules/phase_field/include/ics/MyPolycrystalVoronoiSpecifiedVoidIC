@@ -1,0 +1,82 @@
+//* This file is part of the MOOSE framework
+//* https://www.mooseframework.org
+//*
+//* All rights reserved, see COPYRIGHT for full restrictions
+//* https://github.com/idaholab/moose/blob/master/COPYRIGHT
+//*
+//* Licensed under LGPL 2.1, please see LICENSE for details
+//* https://www.gnu.org/licenses/lgpl-2.1.html
+
+
+// Kadambi Approach: try inherit from SmoothCircleBaseIC and build SpecifiedSmoothCircleIC code here,
+// rather than inheritic from SpecifiedSmoothCircleIC as it is now
+
+#pragma once
+
+// #include "SmoothCircleBaseIC.h"
+#include "SpecifiedSmoothCircleIC.h"
+#include "MooseRandom.h"
+#include "PolycrystalICTools.h"
+
+// Forward Declarationsc
+class GrainTrackerInterface;
+class PolycrystalVoronoi;
+
+/**
+ * MyPolycrystalVoronoiSpecifiedVoidIC initializes either grain or void values for a
+ * voronoi tesselation with voids distributed along the grain boundaries.
+ */
+class MyPolycrystalVoronoiSpecifiedVoidIC : public SpecifiedSmoothCircleIC// SmoothCircleBaseIC //
+{
+public:
+  static InputParameters validParams();
+
+  MyPolycrystalVoronoiSpecifiedVoidIC(const InputParameters & parameters);
+
+// Kadambi: try removing this whole line
+  virtual void initialSetup() override; // MultiSmoothCircleIC and PolycrystalVoronoiVoidIC use this; but not SpcifiedSmoothCircleIC. So remove this?
+
+  static InputParameters actionParameters();
+
+protected:
+  const MooseEnum _structure_type;
+
+  const unsigned int _op_num;
+  const unsigned int _op_index;
+
+  const bool _columnar_3D;
+
+  const PolycrystalVoronoi & _poly_ic_uo;
+
+  const FileName _file_name;
+
+// Kadambi: try removing just the "override"
+  virtual void computeCircleCenters() override; // override not used in SpecifiedSmoothCircleIC; so try removing
+  // virtual void computeCircleRadii() override; // Not used in PolycrystalVoidIC despite being used in MultiSmoothCircleIC
+// Kadambi: void computeCircleRadii() is NOT overridden; so it probably obtains all that info from .C and .h
+
+// From SpecifiedSmoothCircleIC: try adding in these lines
+  // std::vector<Real> _x_positions;
+  // std::vector<Real> _y_positions;
+  // std::vector<Real> _z_positions;
+  // std::vector<Real> _input_radii;
+
+  virtual Real value(const Point & p) override;
+  virtual RealGradient gradient(const Point & p) override;
+
+  unsigned int _grain_num;
+  std::vector<Point> _centerpoints;
+
+  /// Type for distance and point
+  struct DistancePoint
+  {
+    Real d;
+    unsigned int gr;
+  };
+
+  /// Sorts the temp_centerpoints into order of magnitude
+  struct DistancePointComparator
+  {
+    bool operator()(const DistancePoint & a, const DistancePoint & b) { return a.d < b.d; }
+  } _customLess;
+};
