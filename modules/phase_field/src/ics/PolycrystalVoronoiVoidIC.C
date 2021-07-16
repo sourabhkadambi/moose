@@ -22,6 +22,7 @@ PolycrystalVoronoiVoidIC::actionParameters()
   InputParameters params = ::validParams<MultiSmoothCircleIC>();
 
   params.addRequiredParam<unsigned int>("op_num", "Number of order parameters");
+  params.addRequiredParam<unsigned int>("denuded_width", "Width of denuded zone"); // SBK
 
   params.addParam<bool>(
       "columnar_3D", false, "3D microstructure will be columnar in the z-direction?");
@@ -58,6 +59,7 @@ PolycrystalVoronoiVoidIC::PolycrystalVoronoiVoidIC(const InputParameters & param
   : MultiSmoothCircleIC(parameters),
     _structure_type(getParam<MooseEnum>("structure_type")),
     _op_num(getParam<unsigned int>("op_num")),
+    _denuded_width(getParam<unsigned int>("denuded_width")),
     _op_index(getParam<unsigned int>("op_index")),
     _columnar_3D(getParam<bool>("columnar_3D")),
     _poly_ic_uo(getUserObject<PolycrystalVoronoi>("polycrystal_ic_uo")),
@@ -116,41 +118,54 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
 
       // Allow the vectors to be sorted based on their distance from the
       // rand_point
-      std::vector<PolycrystalVoronoiVoidIC::DistancePoint> diff(_grain_num);
+      // std::vector<PolycrystalVoronoiVoidIC::DistancePoint> diff(_grain_num);
 
-      for (unsigned int gr = 0; gr < _grain_num; ++gr)
-      {
-        diff[gr].d = _mesh.minPeriodicDistance(_var.number(), rand_point, _centerpoints[gr]);
-        diff[gr].gr = gr;
-      }
+      // for (unsigned int gr = 0; gr < _grain_num; ++gr)
+      // {
+      //   diff[gr].d = _mesh.minPeriodicDistance(_var.number(), rand_point, _centerpoints[gr]);
+      //   diff[gr].gr = gr;
+      // }
 
-      std::sort(diff.begin(), diff.end(), _customLess);
+      // std::sort(diff.begin(), diff.end(), _customLess);
 
-      Point closest_point = _centerpoints[diff[0].gr];
-      Point next_closest_point = _centerpoints[diff[1].gr];
+      // Point closest_point = _centerpoints[diff[0].gr];
+      // Point next_closest_point = _centerpoints[diff[1].gr];
 
       // Find Slope of Line in the plane orthogonal to the diff_centerpoint
       // vector
-      Point diff_centerpoints =
-          _mesh.minPeriodicVector(_var.number(), closest_point, next_closest_point);
-      Point diff_rand_center = _mesh.minPeriodicVector(_var.number(), closest_point, rand_point);
-      Point normal_vector = diff_centerpoints.cross(diff_rand_center);
-      Point slope = normal_vector.cross(diff_centerpoints);
+      // Point diff_centerpoints =
+      //     _mesh.minPeriodicVector(_var.number(), closest_point, next_closest_point);
+      // Point diff_rand_center = _mesh.minPeriodicVector(_var.number(), closest_point, rand_point);
+      // Point normal_vector = diff_centerpoints.cross(diff_rand_center);
+      // Point slope = normal_vector.cross(diff_centerpoints);
 
       // Midpoint position vector between two center points
-      Point midpoint = closest_point + (0.5 * diff_centerpoints);
+      // Point midpoint = closest_point + (0.5 * diff_centerpoints);
 
       // Solve for the scalar multiplier solution on the line
-      Real lambda = 0;
-      Point mid_rand_vector = _mesh.minPeriodicVector(_var.number(), midpoint, rand_point);
+      // Real lambda = 0;
+      // Point mid_rand_vector = _mesh.minPeriodicVector(_var.number(), midpoint, rand_point);
 
-      Real slope_dot = slope * slope;
-      mooseAssert(slope_dot > 0, "The dot product of slope with itself is zero");
-      for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
-        lambda += (mid_rand_vector(i) * slope(i)) / slope_dot;
+      // Real slope_dot = slope * slope;
+      // mooseAssert(slope_dot > 0, "The dot product of slope with itself is zero");
+      // for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
+      //   lambda += (mid_rand_vector(i) * slope(i)) / slope_dot;
 
       // Assigning points to vector
-      _centers[vp] = slope * lambda + midpoint;
+      // _centers[vp] = slope * lambda + midpoint;
+
+      for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
+      {
+        _bottom_left(i) = _mesh.getMinInDimension(i);
+        _top_right(i) = _mesh.getMaxInDimension(i);
+      }
+      _range = _top_right - _bottom_left; // declare in .h?
+
+      RealTensorValue ran; // declare in .h?
+      ran(0, 0) = _random.rand(_tid);
+      ran(1, 1) = _random.rand(_tid);
+      ran(2, 2) = _random.rand(_tid);
+      _centers[vp] = _bottom_left + ran * _range;
 
       // Checking to see if points are in the domain ONLY WORKS FOR PERIODIC
       for (unsigned int i = 0; i < LIBMESH_DIM; i++)
@@ -178,7 +193,7 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
         min_rij_1 = _range.norm();
         min_rij_2 = _range.norm();
 
-        rij_diff_tol = 0.1 * _radius;
+        rij_diff_tol = _denuded_width;
 
         for (unsigned int gr = 0; gr < _grain_num; ++gr)
         {
@@ -193,7 +208,7 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
             min_rij_2 = rij;
         }
 
-        if (std::abs(min_rij_1 - min_rij_2) > rij_diff_tol)
+        if (std::abs(min_rij_1 - min_rij_2) < rij_diff_tol)
           try_again = true;
       }
 
