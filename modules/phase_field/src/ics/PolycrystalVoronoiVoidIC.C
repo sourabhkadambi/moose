@@ -16,16 +16,47 @@
 #include "GrainTrackerInterface.h"
 #include "PolycrystalVoronoi.h"
 
+// From SmoothCircleBaseIC
+#include "libmesh/utility.h"
+
 InputParameters
 PolycrystalVoronoiVoidIC::actionParameters()
 {
-  InputParameters params = ::validParams<MultiSmoothCircleIC>();
-
+  InputParameters params = ::validParams<InitialCondition>();
+// From SmoothCircleBaseIC::validParams()
+  params.addRequiredParam<Real>("invalue", "The variable value inside the circle");
+  params.addRequiredParam<Real>("outvalue", "The variable value outside the circle");
+  params.addParam<Real>(
+      "int_width", 0.0, "The interfacial width of the void surface.  Defaults to sharp interface");
+  params.addParam<bool>("3D_spheres", true, "in 3D, whether the objects are spheres or columns");
+  params.addParam<bool>("zero_gradient",
+                        false,
+                        "Set the gradient DOFs to zero. This can avoid "
+                        "numerical problems with higher order shape "
+                        "functions and overlapping circles.");
+  params.addParam<unsigned int>("rand_seed", 12345, "Seed value for the random number generator");
+  MooseEnum profileType("COS TANH", "COS");
+  params.addParam<MooseEnum>(
+      "profile", profileType, "Functional dependence for the interface profile");
+// From MultiSmoothCircleIC::validParams()
+  params.addRequiredParam<unsigned int>("numbub", "The number of bubbles to place");
+  params.addRequiredParam<Real>("bubspac",
+                                "minimum spacing of bubbles, measured from center to center");
+  params.addParam<unsigned int>("numtries", 1000, "The number of tries");
+  params.addRequiredParam<Real>("radius", "Mean radius value for the circles");
+  params.addParam<Real>("radius_variation",
+                        0.0,
+                        "Plus or minus fraction of random variation in "
+                        "the bubble radius for uniform, standard "
+                        "deviation for normal");
+  MooseEnum rand_options("uniform normal none", "none");
+  params.addParam<MooseEnum>("radius_variation_type",
+                             rand_options,
+                             "Type of distribution that random circle radii will follow");
+// From PolycrystalVoronoiVoidIC
   params.addRequiredParam<unsigned int>("op_num", "Number of order parameters");
-
   params.addParam<bool>(
       "columnar_3D", false, "3D microstructure will be columnar in the z-direction?");
-
   return params;
 }
 
@@ -55,14 +86,38 @@ PolycrystalVoronoiVoidIC::validParams()
 }
 
 PolycrystalVoronoiVoidIC::PolycrystalVoronoiVoidIC(const InputParameters & parameters)
-  : MultiSmoothCircleIC(parameters),
-    _structure_type(getParam<MooseEnum>("structure_type")),
-    _op_num(getParam<unsigned int>("op_num")),
-    _op_index(getParam<unsigned int>("op_index")),
-    _columnar_3D(getParam<bool>("columnar_3D")),
-    _poly_ic_uo(getUserObject<PolycrystalVoronoi>("polycrystal_ic_uo")),
-    _file_name(getParam<FileName>("file_name"))
+  : InitialCondition(parameters),
+// From SmoothCircleBaseIC
+  _mesh(_fe_problem.mesh()),
+  _invalue(parameters.get<Real>("invalue")),
+  _outvalue(parameters.get<Real>("outvalue")),
+  _int_width(parameters.get<Real>("int_width")),
+  _3D_spheres(parameters.get<bool>("3D_spheres")),
+  _zero_gradient(parameters.get<bool>("zero_gradient")),
+  _num_dim(_3D_spheres ? 3 : 2),
+  _profile(getParam<MooseEnum>("profile").getEnum<ProfileType>()),
+// From MultiSmoothCircleIC
+  _numbub(getParam<unsigned int>("numbub")),
+  _bubspac(getParam<Real>("bubspac")),
+  _max_num_tries(getParam<unsigned int>("numtries")),
+  _radius(getParam<Real>("radius")),
+  _radius_variation(getParam<Real>("radius_variation")),
+  _radius_variation_type(getParam<MooseEnum>("radius_variation_type")),
+// From PolycrystalVoronoiVoidIC
+  _structure_type(getParam<MooseEnum>("structure_type")),
+  _op_num(getParam<unsigned int>("op_num")),
+  _op_index(getParam<unsigned int>("op_index")),
+  _columnar_3D(getParam<bool>("columnar_3D")),
+  _poly_ic_uo(getUserObject<PolycrystalVoronoi>("polycrystal_ic_uo")),
+  _file_name(getParam<FileName>("file_name"))
 {
+// From SmoothCircleBaseIC
+  _random.seed(_tid, getParam<unsigned int>("rand_seed"));
+
+  if (_int_width <= 0.0 && _profile == ProfileType::TANH)
+    paramError("int_width",
+               "Interface width has to be strictly positive for the hyperbolic tangent profile");
+// From PolycrystalVoronoiVoidIC
   if (_invalue < _outvalue)
     mooseError("PolycrystalVoronoiVoidIC requires that the voids be "
                "represented with invalue > outvalue");
@@ -77,18 +132,70 @@ PolycrystalVoronoiVoidIC::PolycrystalVoronoiVoidIC(const InputParameters & param
 void
 PolycrystalVoronoiVoidIC::initialSetup()
 {
-  if (_op_num <= _op_index)
-    mooseError("op_index is too large in CircleGrainVoidIC");
+// From SmoothCircleBaseIC:
+  // Compute radii and centers and initialize vector sizes
+  computeCircleRadii();
+  computeCircleCenters();
 
+  if (_centers.size() != _radii.size())
+    mooseError("_center and _radii vectors are not the same size in the Circle IC");
+
+  if (_centers.size() < 1)
+    mooseError("_center and _radii were not initialized in the Circle IC");
+
+// From MultiSmoothCircleIC:
+  // Set up domain bounds with mesh tools
+  for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
+  {
+    _bottom_left(i) = _mesh.getMinInDimension(i);
+    _top_right(i) = _mesh.getMaxInDimension(i);
+  }
+  _range = _top_right - _bottom_left;
+
+  // a variation is provided, but the type is set to 'none'
+  if (_radius_variation > 0.0 && _radius_variation_type == 2)
+    mooseError("If radius_variation > 0.0, you must pass in a radius_variation_type in "
+               "MultiSmoothCircleIC");
+
+// From PolycrystalVoronoiVoidIC:
+  if (_op_num <= _op_index)
+               mooseError("op_index is too large in CircleGrainVoidIC");
   // Obtain total number and centerpoints of the grains
   _grain_num = _poly_ic_uo.getNumGrains();
   _centerpoints = _poly_ic_uo.getGrainCenters();
 
-  // Call initial setup from MultiSmoothCircleIC to create _centers and _radii
+// Since... MultiSmoothCircleIC::initialSetup(); SmoothCircleBaseIC::initialSetup();
+  // Call initial setup from InitialCondition to create _centers and _radii
   // for voids
-  MultiSmoothCircleIC::initialSetup();
+  // InitialCondition::initialSetup();
 }
 
+// from MultiSmoothCircleIC::computeCircleRadii(), overrides SmoothCircleBaseIC::computeCircleRadii()
+void
+PolycrystalVoronoiVoidIC::computeCircleRadii()
+{
+  _radii.resize(_numbub);
+
+  for (unsigned int i = 0; i < _numbub; i++)
+  {
+    // Vary bubble radius
+    switch (_radius_variation_type)
+    {
+      case 0: // Uniform distribution
+        _radii[i] = _radius * (1.0 + (1.0 - 2.0 * _random.rand(_tid)) * _radius_variation);
+        break;
+      case 1: // Normal distribution
+        _radii[i] = _random.randNormal(_tid, _radius, _radius_variation);
+        break;
+      case 2: // No variation
+        _radii[i] = _radius;
+    }
+
+    _radii[i] = std::max(_radii[i], 0.0);
+  }
+}
+
+// overrides MultiSmoothCircleIC::computeCircleCenters
 void
 PolycrystalVoronoiVoidIC::computeCircleCenters()
 {
@@ -149,6 +256,19 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
       for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
         lambda += (mid_rand_vector(i) * slope(i)) / slope_dot;
 
+      // // SBK:
+      // Real rcurv = _radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
+      // Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
+      //
+      // dist_p_midpoint =
+      // if dist_p_midpoint < diff_rand_center ?
+      //   _centers[vp] = slope * lambda + midpoint + rdisp;
+      // if dist_p_midpoint > diff_rand_center ?
+      //   _centers[vp] = slope * lambda + midpoint - rdisp;
+
+      // // SBK: should this be in value() func?
+      // Real dist = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
+
       // Assigning points to vector
       _centers[vp] = slope * lambda + midpoint;
 
@@ -201,14 +321,27 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
   }
 }
 
+// overrides MultiSmoothCircleIC::value()
 Real
 PolycrystalVoronoiVoidIC::value(const Point & p)
 {
   Real value = 0.0;
 
+// From SmoothCircleBaseIC::value(p)
   // Determine value for voids
-  Real void_value = MultiSmoothCircleIC::value(p);
+  // Real void_value = InitialCondition::value(p); // MultiSmoothCircleIC::value(p);
 
+  Real void_value = _outvalue; // SBK modified from value to void_value
+  Real val2 = 0.0;
+
+  for (unsigned int circ = 0; circ < _centers.size() && void_value != _invalue; ++circ) // SBK mod
+  {
+    val2 = computeCircleValue(p, _centers[circ], _radii[circ]);
+    if ((val2 > void_value && _invalue > _outvalue) || (val2 < void_value && _outvalue > _invalue))
+      void_value = val2;
+  }
+
+// From PolycrystalVoronoiVoidIC
   // Determine value for grains
   Real grain_value = _poly_ic_uo.getVariableValue(_op_index, p);
 
@@ -238,8 +371,27 @@ RealGradient
 PolycrystalVoronoiVoidIC::gradient(const Point & p)
 {
   RealGradient gradient;
-  RealGradient void_gradient = MultiSmoothCircleIC::gradient(p);
+  // RealGradient void_gradient = InitialCondition::gradient(p);
 
+// From SmoothCircleBaseIC:
+  if (_zero_gradient)
+    return 0.0;
+
+  RealGradient void_gradient = 0.0; // SBK modified from gradient to void_gradient
+  Real value = _outvalue;
+  Real val2 = 0.0;
+
+  for (unsigned int circ = 0; circ < _centers.size(); ++circ)
+  {
+    val2 = computeCircleValue(p, _centers[circ], _radii[circ]);
+    if ((val2 > value && _invalue > _outvalue) || (val2 < value && _outvalue > _invalue))
+    {
+      value = val2;
+      void_gradient = computeCircleGradient(p, _centers[circ], _radii[circ]); // SBK mod: void_gradient
+    }
+  }
+
+// From PolycrystalVoronoiVoidIC
   // Order parameter assignment assumes zero gradient (sharp interface)
   switch (_structure_type)
   {
@@ -249,4 +401,89 @@ PolycrystalVoronoiVoidIC::gradient(const Point & p)
   }
 
   return gradient;
+}
+
+// from SmoothCircleBaseIC
+Real
+PolycrystalVoronoiVoidIC::computeCircleValue(const Point & p, const Point & center, const Real & radius)
+{
+  Point l_center = center;
+  Point l_p = p;
+  if (!_3D_spheres) // Create 3D cylinders instead of spheres
+  {
+    l_p(2) = 0.0;
+    l_center(2) = 0.0;
+  }
+  // Compute the distance between the current point and the center
+  Real dist = _mesh.minPeriodicDistance(_var.number(), l_p, l_center);
+
+  switch (_profile)
+  {
+    case ProfileType::COS:
+    {
+      // Return value
+      Real value = _outvalue; // Outside circle
+
+      if (dist <= radius - _int_width / 2.0) // Inside circle
+        value = _invalue;
+      else if (dist < radius + _int_width / 2.0) // Smooth interface
+      {
+        Real int_pos = (dist - radius + _int_width / 2.0) / _int_width;
+        value = _outvalue + (_invalue - _outvalue) * (1.0 + std::cos(int_pos * libMesh::pi)) / 2.0;
+      }
+      return value;
+    }
+
+    case ProfileType::TANH:
+      return (_invalue - _outvalue) * 0.5 * (std::tanh(2.0 * (radius - dist) / _int_width) + 1.0) +
+             _outvalue;
+
+    default:
+      mooseError("Internal error.");
+  }
+}
+
+// from SmoothCircleBaseIC
+RealGradient
+PolycrystalVoronoiVoidIC::computeCircleGradient(const Point & p,
+                                          const Point & center,
+                                          const Real & radius)
+{
+  Point l_center = center;
+  Point l_p = p;
+  if (!_3D_spheres) // Create 3D cylinders instead of spheres
+  {
+    l_p(2) = 0.0;
+    l_center(2) = 0.0;
+  }
+  // Compute the distance between the current point and the center
+  Real dist = _mesh.minPeriodicDistance(_var.number(), l_p, l_center);
+
+  // early return if we are probing the center of the circle
+  if (dist == 0.0)
+    return 0.0;
+
+  Real DvalueDr = 0.0;
+  switch (_profile)
+  {
+    case ProfileType::COS:
+      if (dist < radius + _int_width / 2.0 && dist > radius - _int_width / 2.0)
+      {
+        const Real int_pos = (dist - radius + _int_width / 2.0) / _int_width;
+        const Real Dint_posDr = 1.0 / _int_width;
+        DvalueDr = Dint_posDr * (_invalue - _outvalue) *
+                   (-std::sin(int_pos * libMesh::pi) * libMesh::pi) / 2.0;
+      }
+      break;
+
+    case ProfileType::TANH:
+      DvalueDr = -(_invalue - _outvalue) * 0.5 / _int_width * libMesh::pi *
+                 (1.0 - Utility::pow<2>(std::tanh(4.0 * (radius - dist) / _int_width)));
+      break;
+
+    default:
+      mooseError("Internal error.");
+  }
+
+  return _mesh.minPeriodicVector(_var.number(), center, p) * (DvalueDr / dist);
 }

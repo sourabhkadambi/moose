@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include "MultiSmoothCircleIC.h"
+#include "InitialCondition.h"
 #include "MooseRandom.h"
 #include "PolycrystalICTools.h"
 
@@ -21,18 +21,63 @@ class PolycrystalVoronoi;
  * PolycrystalVoronoiVoidIC initializes either grain or void values for a
  * voronoi tesselation with voids distributed along the grain boundaries.
  */
-class PolycrystalVoronoiVoidIC : public MultiSmoothCircleIC
+class PolycrystalVoronoiVoidIC : public InitialCondition
 {
 public:
   static InputParameters validParams();
+  static InputParameters actionParameters();
 
   PolycrystalVoronoiVoidIC(const InputParameters & parameters);
 
-  virtual void initialSetup() override;
+  virtual Real value(const Point & p);
+  virtual RealGradient gradient(const Point & p);
 
-  static InputParameters actionParameters();
+  virtual void initialSetup();
 
 protected:
+// From SmoothCircleBaseIC.h
+  virtual Real computeCircleValue(const Point & p, const Point & center, const Real & radius);
+  virtual RealGradient
+  computeCircleGradient(const Point & p, const Point & center, const Real & radius);
+
+  virtual void computeCircleRadii(); // = 0;
+  virtual void computeCircleCenters(); // = 0;
+
+  MooseMesh & _mesh;
+
+  Real _invalue;
+  Real _outvalue;
+  Real _int_width;
+  bool _3D_spheres;
+  bool _zero_gradient;
+
+  unsigned int _num_dim;
+
+  std::vector<Point> _centers;
+  std::vector<Real> _radii;
+
+  enum class ProfileType
+  {
+    COS,
+    TANH
+  } _profile;
+
+  MooseRandom _random;
+// From MultiSmoothCircleIC.h
+  const unsigned int _numbub;
+  const Real _bubspac;
+
+  const unsigned int _max_num_tries;
+
+  const Real _radius;
+  const Real _radius_variation;
+  const MooseEnum _radius_variation_type;
+
+  Point _bottom_left;
+  Point _top_right;
+  Point _range;
+
+// From PolycrystalVoronoiVoidIC.h
   const MooseEnum _structure_type;
 
   const unsigned int _op_num;
@@ -44,10 +89,12 @@ protected:
 
   const FileName _file_name;
 
-  virtual void computeCircleCenters() override;
+// Remove these overrides since they are now declared above
+  // virtual void computeCircleRadii() override;
+  // virtual void computeCircleCenters() override;
 
-  virtual Real value(const Point & p) override;
-  virtual RealGradient gradient(const Point & p) override;
+  // virtual Real value(const Point & p) override;
+  // virtual RealGradient gradient(const Point & p) override;
 
   unsigned int _grain_num;
   std::vector<Point> _centerpoints;
