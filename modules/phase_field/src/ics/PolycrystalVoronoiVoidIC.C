@@ -409,11 +409,12 @@ PolycrystalVoronoiVoidIC::gradient(const Point & p)
   return gradient;
 }
 
-// from SmoothCircleBaseIC
+// from SmoothCircleBaseIC: Modified from BubblesBicrystalIC
+// This does point value for voids. Not grain op
 Real
 PolycrystalVoronoiVoidIC::computeCircleValue(const Point & p, const Point & center, const Real & radius)
 {
-  Point l_center = center;
+  Point l_center = center; // from _centers[vp]
   Point l_p = p;
   if (!_3D_spheres) // Create 3D cylinders instead of spheres
   {
@@ -422,31 +423,35 @@ PolycrystalVoronoiVoidIC::computeCircleValue(const Point & p, const Point & cent
   }
   // Compute the distance between the current point and the center
   Real dist = _mesh.minPeriodicDistance(_var.number(), l_p, l_center);
+  // Above does this: Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
 
-  switch (_profile)
-  {
-    case ProfileType::COS:
-    {
+  // switch (_profile)
+  // {
+  //   case ProfileType::COS:
+  //   {
       // Return value
       Real value = _outvalue; // Outside circle
 
-      if (dist <= radius - _int_width / 2.0) // Inside circle
+      if (dist <= rcurv) // Inside circle
         value = _invalue;
-      else if (dist < radius + _int_width / 2.0) // Smooth interface
+      else if (dist < rcurv + _int_width) // Smooth interface
       {
-        Real int_pos = (dist - radius + _int_width / 2.0) / _int_width;
-        value = _outvalue + (_invalue - _outvalue) * (1.0 + std::cos(int_pos * libMesh::pi)) / 2.0;
+        Real rr = std::abs(dist - rcurv) / _int_width;
+        Real ii = (3.0 * rr * rr - 2.0 * rr * rr * rr);
+        Real hh = 1.0 - ii;
+
+        value = 1.0 - ii * (1.0 - _outvalue);;
       }
       return value;
-    }
+    // }
 
-    case ProfileType::TANH:
-      return (_invalue - _outvalue) * 0.5 * (std::tanh(2.0 * (radius - dist) / _int_width) + 1.0) +
-             _outvalue;
+    // case ProfileType::TANH:
+    //   return (_invalue - _outvalue) * 0.5 * (std::tanh(2.0 * (radius - dist) / _int_width) + 1.0) +
+    //          _outvalue;
 
-    default:
-      mooseError("Internal error.");
-  }
+    // default:
+    //   mooseError("Internal error.");
+  // }
 }
 
 // ********************* should be in computeCircleValue()
@@ -486,7 +491,7 @@ PolycrystalVoronoiVoidIC::computeCircleValue(const Point & p, const Point & cent
   //   }
 // **********************
 
-// from SmoothCircleBaseIC
+// from SmoothCircleBaseIC. SBK modified from BubblesBicrystalIC
 RealGradient
 PolycrystalVoronoiVoidIC::computeCircleGradient(const Point & p,
                                           const Point & center,
@@ -507,29 +512,43 @@ PolycrystalVoronoiVoidIC::computeCircleGradient(const Point & p,
     return 0.0;
 
   Real DvalueDr = 0.0;
-  switch (_profile)
-  {
-    case ProfileType::COS:
-      if (dist < radius + _int_width / 2.0 && dist > radius - _int_width / 2.0)
+  // switch (_profile)
+  // {
+  //   case ProfileType::COS:
+      if (dist < rcurv + _wi && dist >= rcurv)
       {
         const Real int_pos = (dist - radius + _int_width / 2.0) / _int_width;
         const Real Dint_posDr = 1.0 / _int_width;
         DvalueDr = Dint_posDr * (_invalue - _outvalue) *
                    (-std::sin(int_pos * libMesh::pi) * libMesh::pi) / 2.0;
       }
-      break;
+      // break;
 
-    case ProfileType::TANH:
-      DvalueDr = -(_invalue - _outvalue) * 0.5 / _int_width * libMesh::pi *
-                 (1.0 - Utility::pow<2>(std::tanh(4.0 * (radius - dist) / _int_width)));
-      break;
-
-    default:
-      mooseError("Internal error.");
-  }
+    // case ProfileType::TANH:
+    //   DvalueDr = -(_invalue - _outvalue) * 0.5 / _int_width * libMesh::pi *
+    //              (1.0 - Utility::pow<2>(std::tanh(4.0 * (radius - dist) / _int_width)));
+    //   break;
+    //
+    // default:
+    //   mooseError("Internal error.");
+  // }
 
   return _mesh.minPeriodicVector(_var.number(), center, p) * (DvalueDr / dist);
 }
+
+
+
+      if (dist <= rcurv) // Inside circle
+        value = _invalue;
+      else if (dist < rcurv + _wi) // Smooth interface
+      {
+        Real rr = std::abs(dist_p_center - rcurv) / _wi;
+        Real ii = (3.0 * rr * rr - 2.0 * rr * rr * rr);
+        Real hh = 1.0 - ii;
+
+        value = 1.0 - ii * (1.0 - _outvalue);;
+      }
+      return value;
 
 //
 // {
