@@ -137,10 +137,10 @@ PolycrystalVoronoiVoidIC::initialSetup()
   computeCircleRadii();
   computeCircleCenters();
 
-  if (_centers.size() != _radii.size())
+  if (_numbub != _radii.size()) // SBK modified _centers.size() to _numbub
     mooseError("_center and _radii vectors are not the same size in the Circle IC");
 
-  if (_centers.size() < 1)
+  if (_numbub < 1) // SBK mod: as above
     mooseError("_center and _radii were not initialized in the Circle IC");
 
 // From MultiSmoothCircleIC:
@@ -257,18 +257,22 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
         lambda += (mid_rand_vector(i) * slope(i)) / slope_dot;
 
       // // SBK:
-      // Real rcurv = _radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
-      // Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
+      Real rcurv = _radii[vp] / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
+      Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
+
+
+// ******************* // Move this to value() and just add rdisp value if condition is met
+      // // Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
+      // Real dist_p_closest = _mesh.minPeriodicDistance(_var.number(), p, closest_point);
+      // Real dist_p_nextclosest = mesh.minPeriodicDistance(_var.number(), p, next_closest_point);
+      // Real dist_p_midpoint = _mesh.minPeriodicDistance(_var.number(), p, midpoint);
       //
-      // dist_p_midpoint =
-      // if dist_p_midpoint < diff_rand_center ?
+      // if (dist_p_closest < dist_p_nextclosest)
       //   _centers[vp] = slope * lambda + midpoint + rdisp;
-      // if dist_p_midpoint > diff_rand_center ?
+      // if (dist_p_closest > dist_p_nextclosest)
       //   _centers[vp] = slope * lambda + midpoint - rdisp;
-
-      // // SBK: should this be in value() func?
-      // Real dist = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
-
+// *************************
+// ********* Remove blow line if Dihedral angle is being created with BubblesBicrystalIC Code
       // Assigning points to vector
       _centers[vp] = slope * lambda + midpoint;
 
@@ -334,9 +338,9 @@ PolycrystalVoronoiVoidIC::value(const Point & p)
   Real void_value = _outvalue; // SBK modified from value to void_value
   Real val2 = 0.0;
 
-  for (unsigned int circ = 0; circ < _centers.size() && void_value != _invalue; ++circ) // SBK mod
+  for (unsigned int vp = 0; vp < _numbub && void_value != _invalue; ++vp) // SBK mod
   {
-    val2 = computeCircleValue(p, _centers[circ], _radii[circ]);
+    val2 = computeCircleValue(p, _centers[vp], _radii[vp]);
     if ((val2 > void_value && _invalue > _outvalue) || (val2 < void_value && _outvalue > _invalue))
       void_value = val2;
   }
@@ -364,6 +368,8 @@ PolycrystalVoronoiVoidIC::value(const Point & p)
       break;
   }
 
+
+
   return value;
 }
 
@@ -381,13 +387,13 @@ PolycrystalVoronoiVoidIC::gradient(const Point & p)
   Real value = _outvalue;
   Real val2 = 0.0;
 
-  for (unsigned int circ = 0; circ < _centers.size(); ++circ)
+  for (unsigned int vp = 0; vp < _numbub; ++vp)
   {
-    val2 = computeCircleValue(p, _centers[circ], _radii[circ]);
+    val2 = computeCircleValue(p, _centers[vp], _radii[vp]);
     if ((val2 > value && _invalue > _outvalue) || (val2 < value && _outvalue > _invalue))
     {
       value = val2;
-      void_gradient = computeCircleGradient(p, _centers[circ], _radii[circ]); // SBK mod: void_gradient
+      void_gradient = computeCircleGradient(p, _centers[vp], _radii[vp]); // SBK mod: void_gradient
     }
   }
 
@@ -443,6 +449,43 @@ PolycrystalVoronoiVoidIC::computeCircleValue(const Point & p, const Point & cent
   }
 }
 
+// ********************* should be in computeCircleValue()
+  // // // SBK: should this be in value() func?
+  // Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
+  //   // Bubble interior...
+  //   if (dist_p_center < rcurv)
+  //   {
+  //     switch (_structure_type)
+  //     {
+  //       case 0: // assigning values for grains (order parameters)
+  //         value = 0.0;
+  //         break;
+  //       case 1: // assigning values for voids (concentration)
+  //         value = 1.0;
+  //         break;
+  //     }
+  //   }
+  //
+  //   // Bubble interface...
+  //   if (dist_p_center >= rcurv && dist_p_center <= (rcurv + _wi))
+  //   {
+  //     Real rr = std::abs(dist_p_center - rcurv) / _wi;
+  //     Real ii = (3.0 * rr * rr - 2.0 * rr * rr * rr);
+  //     Real hh = 1.0 - ii;
+  //
+  //     switch (_structure_type)
+  //     {
+  //       case 0: // assigning values for grains (order parameters)
+  //         if (val > 0.0)
+  //           value = (1.0 - hh) * value;
+  //         break;
+  //       case 1: // assigning values for voids (concentration)
+  //         value = 1.0 - ii * (1.0 - _outvalue);;
+  //         break;
+  //     }
+  //   }
+// **********************
+
 // from SmoothCircleBaseIC
 RealGradient
 PolycrystalVoronoiVoidIC::computeCircleGradient(const Point & p,
@@ -487,3 +530,53 @@ PolycrystalVoronoiVoidIC::computeCircleGradient(const Point & p,
 
   return _mesh.minPeriodicVector(_var.number(), center, p) * (DvalueDr / dist);
 }
+
+//
+// {
+//   // Define center of lenticular bubble...
+//
+//   Point bub_center = _bottom_left + _range / 2.0;
+//   if (x <= _bottom_left(0) + _range(0) / 2)
+//     bub_center(0) = bub_center(0) + rdisp;
+//   if (x > _bottom_left(0) + _range(0) / 2)
+//     bub_center(0) = bub_center(0) - rdisp;
+//
+//   bub_center(1) = _yzpositions[bub](1);
+//   bub_center(2) = _yzpositions[bub](2);
+//
+//   Real dist = _mesh.minPeriodicDistance(_var.number(), p, bub_center);
+//
+//   // Bubble interior...
+//   if (dist < rcurv)
+//   {
+//     if (_phase == 2)
+//       val = 1.0;
+//     if (_phase == 0 || _phase == 1)
+//       val = 0.0;
+//   }
+//
+//   // Bubble interface...
+//   if (dist >= rcurv && dist <= (rcurv + _wi))
+//   {
+//     Real rr = std::abs(dist - rcurv) / _wi;
+//     Real ii = (3.0 * rr * rr - 2.0 * rr * rr * rr);
+//     Real hh = 1.0 - ii;
+//
+//     if (_phase == 2)
+//       val = 1.0 - ii * (1.0 - _c_outvalue);
+//     if (_phase == 0 || _phase == 1)
+//       if (val > 0.0)
+//         val = (1.0 - hh) * val;
+//   }
+// }
+
+// switch (_structure_type)
+// {
+//   case 0: // assigning values for grains (order parameters)
+//
+//     break;
+//
+//   case 1: // assigning values for voids (concentration)
+//
+//     break;
+// }

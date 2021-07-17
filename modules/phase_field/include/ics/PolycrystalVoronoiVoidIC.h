@@ -28,13 +28,18 @@ public:
   static InputParameters actionParameters();
 
   PolycrystalVoronoiVoidIC(const InputParameters & parameters);
+// Public in SmoothCircleBaseIC, but need not be here
+  // virtual Real value(const Point & p);
+  // virtual RealGradient gradient(const Point & p);
+  //
+  // virtual void initialSetup();
 
+protected:
+// moved from public
   virtual Real value(const Point & p);
   virtual RealGradient gradient(const Point & p);
 
   virtual void initialSetup();
-
-protected:
 // From SmoothCircleBaseIC.h
   virtual Real computeCircleValue(const Point & p, const Point & center, const Real & radius);
   virtual RealGradient
