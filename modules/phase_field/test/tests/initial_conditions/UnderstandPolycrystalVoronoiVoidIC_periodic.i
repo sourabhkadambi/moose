@@ -18,13 +18,8 @@
   int_width = 2
   invalue = 1
   outvalue = 0.1
-
-  numbub = 8 # called by MultiSmoothCircleIC: need to remove!
-  bubspac = 1 # same as above
-
   radius = 5
-  # denuded_width = 20
-  numtries = 100
+  # num_tries = 100
 []
 
 [Variables]

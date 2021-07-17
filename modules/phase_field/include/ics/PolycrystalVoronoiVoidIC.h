@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include "MultiSmoothCircleIC.h"
+#include "SmoothCircleBaseIC.h"
 #include "MooseRandom.h"
 #include "PolycrystalICTools.h"
 
@@ -21,7 +21,7 @@ class PolycrystalVoronoi;
  * PolycrystalVoronoiVoidIC initializes either grain or void values for a
  * voronoi tesselation with voids distributed along the grain boundaries.
  */
-class PolycrystalVoronoiVoidIC : public MultiSmoothCircleIC
+class PolycrystalVoronoiVoidIC : public SmoothCircleBaseIC
 {
 public:
   static InputParameters validParams();
@@ -36,7 +36,9 @@ protected:
   const MooseEnum _structure_type;
 
   const unsigned int _op_num;
-  // const Real _denuded_width; // SBK
+  const unsigned int _grain_num;
+  const Real _radius;
+
   const unsigned int _op_index;
 
   const bool _columnar_3D;
@@ -45,18 +47,18 @@ protected:
 
   const FileName _file_name;
 
+  virtual void computeCircleRadii() override;
   virtual void computeCircleCenters() override;
 
   virtual Real value(const Point & p) override;
   virtual RealGradient gradient(const Point & p) override;
 
-  unsigned int _grain_num;
+  // unsigned int _grain_num;
   std::vector<Point> _centerpoints;
 
 // SBK:
   Point _bottom_left;
   Point _top_right;
-  // Point _range;
 
   /// Type for distance and point
   struct DistancePoint
