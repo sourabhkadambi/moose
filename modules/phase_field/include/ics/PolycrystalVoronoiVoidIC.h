@@ -82,6 +82,9 @@ protected:
   Point _top_right;
   Point _range;
 
+// From BubblesBicrystalIC
+  const Real _theta;
+  
 // From PolycrystalVoronoiVoidIC.h
   const MooseEnum _structure_type;
 
