@@ -12,18 +12,19 @@
 []
 
 [GlobalParams]
-  op_num = 5
-  grain_num = 5
+  op_num = 8
+  grain_num = 8
   var_name_base = gr
   int_width = 2
   invalue = 1
   outvalue = 0.1
 
-  numbub = 150
-  bubspac = 15
+  numbub = 8 # called by MultiSmoothCircleIC: need to remove!
+  bubspac = 1 # same as above
+
   radius = 5
-  denuded_width = 20
-  numtries = 1000000
+  # denuded_width = 20
+  numtries = 100
 []
 
 [Variables]
@@ -83,7 +84,7 @@
   [./BndsCalc]
     type = BndsCalcAux
     variable = bnds
-    v = 'gr0 gr1 gr2 gr3 gr4 c'
+    v = 'gr0 gr1 gr2 gr3 gr4 gr5 gr6 gr7 c'
     execute_on = 'timestep_end'
   [../]
 []

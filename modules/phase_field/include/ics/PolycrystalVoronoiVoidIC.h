@@ -36,7 +36,7 @@ protected:
   const MooseEnum _structure_type;
 
   const unsigned int _op_num;
-  const Real _denuded_width; // SBK
+  // const Real _denuded_width; // SBK
   const unsigned int _op_index;
 
   const bool _columnar_3D;
@@ -56,7 +56,7 @@ protected:
 // SBK:
   Point _bottom_left;
   Point _top_right;
-  Point _range;
+  // Point _range;
 
   /// Type for distance and point
   struct DistancePoint
