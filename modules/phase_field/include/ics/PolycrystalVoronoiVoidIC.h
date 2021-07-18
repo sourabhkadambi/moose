@@ -39,6 +39,7 @@ protected:
   const unsigned int _grain_num;
   const unsigned int _total_bub;
   const Real _radius;
+  const Real _theta;
 
   const unsigned int _op_index;
 

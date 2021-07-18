@@ -25,6 +25,7 @@ PolycrystalVoronoiVoidIC::actionParameters()
   params.addRequiredParam<unsigned int>("grain_num", "Number of physical grains");
   params.addRequiredParam<unsigned int>("total_bub", "Number of total bub");
   params.addRequiredParam<Real>("radius", "Mean radius value for the circles");
+  params.addRequiredParam<Real>("theta", "Semi-dihedral angle for GB voids");
   params.addParam<bool>(
       "columnar_3D", false, "3D microstructure will be columnar in the z-direction?");
 
@@ -63,6 +64,7 @@ PolycrystalVoronoiVoidIC::PolycrystalVoronoiVoidIC(const InputParameters & param
     _grain_num(getParam<unsigned int>("grain_num")),
     _total_bub(getParam<unsigned int>("total_bub")),
     _radius(getParam<Real>("radius")),
+    _theta(getParam<Real>("theta")),
     _op_index(getParam<unsigned int>("op_index")),
     _columnar_3D(getParam<bool>("columnar_3D")),
     _poly_ic_uo(getUserObject<PolycrystalVoronoi>("polycrystal_ic_uo")),
@@ -163,19 +165,17 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
 
     Real slope_dot = slope * slope;
     mooseAssert(slope_dot > 0, "The dot product of slope with itself is zero");
+    // for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
+    //   lambda += (mid_rand_vector(i) * slope(i)) / slope_dot;
 
     Point unit_slope = slope / std::sqrt(slope_dot);
     Point unit_centers = diff_centerpoints / std::sqrt(diff_centerpoints * diff_centerpoints);
 
-    // dist_
-    // for p <
-
-    // for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
-    //   lambda += (mid_rand_vector(i) * slope(i)) / slope_dot;
-
-// ********* This is modified in value() using code from BubblesBicrystalIC Code
-    // Assigning points to vector
-    // _centers[vp] = slope * lambda + midpoint;
+// From BubblesBicrystalIC
+      // Real _theta = 80;
+      Real rcurv = _radii[vp] / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
+      Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
+      // Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
 
     for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
     {
@@ -185,8 +185,9 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
         lambda += (mid_rand_vector(i) * slope(i)) / slope_dot;
     }
 
-        _centers[vp] = midpoint + 2.0 * _radii[vp] * unit_centers; // unit_slope; // _centerpoints[vp];
-        _centers[vp] = slope * lambda + midpoint + rdisp * unit_centers;
+        // _centers[vp] = midpoint + 2.0 * _radii[vp] * unit_centers; // unit_slope; // _centerpoints[vp];
+        // _centers[vp] = slope * lambda + midpoint + rdisp * unit_centers;
+        _centers[vp] = midpoint - rdisp * unit_centers;
       // }
 
       // Checking to see if points are in the domain ONLY WORKS FOR PERIODIC
@@ -204,7 +205,7 @@ PolycrystalVoronoiVoidIC::value(const Point & p)
   Real value = 0.0;
 
   // Determine value for voids
-  Real void_value = SmoothCircleBaseIC::value(p);
+  Real void_value = SmoothCircleBaseIC::value(p); // This is where BubblesBicrystalIC concept needs to be used!
 
   // Determine value for grains
   Real grain_value = _poly_ic_uo.getVariableValue(_op_index, p);

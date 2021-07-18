@@ -20,6 +20,7 @@
   invalue = 1
   outvalue = 0.1
   radius = 5
+  theta = 70
   # num_tries = 100
 []
 
