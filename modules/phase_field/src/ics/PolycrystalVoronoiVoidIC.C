@@ -114,6 +114,11 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
     //   try_again = false;
     //   num_tries++;
 
+    Point rand_point;
+
+    for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
+      rand_point(i) = _bottom_left(i) + _range(i) * _random.rand(_tid);
+      
     std::vector<PolycrystalVoronoiVoidIC::DistancePoint> diff(_grain_num);
 
     for (unsigned int gr = 0; gr < _grain_num; ++gr)
