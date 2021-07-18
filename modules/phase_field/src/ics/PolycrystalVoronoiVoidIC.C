@@ -168,10 +168,6 @@ PolycrystalVoronoiVoidIC::initialSetup()
   _grain_num = _poly_ic_uo.getNumGrains();
   _centerpoints = _poly_ic_uo.getGrainCenters();
 
-// Since... MultiSmoothCircleIC::initialSetup(); SmoothCircleBaseIC::initialSetup();
-  // Call initial setup from InitialCondition to create _centers and _radii
-  // for voids
-  // InitialCondition::initialSetup();
 }
 
 // from MultiSmoothCircleIC::computeCircleRadii(), overrides SmoothCircleBaseIC::computeCircleRadii()
@@ -260,21 +256,7 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
       for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
         lambda += (mid_rand_vector(i) * slope(i)) / slope_dot;
 
-
-// ******************* // Move this to value() and just add rdisp value if condition is met
-      // Real rcurv = _radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
-      // Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
-      // // // Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
-      // Real dist_p_closest = _mesh.minPeriodicDistance(_var.number(), p, closest_point);
-      // Real dist_p_nextclosest = mesh.minPeriodicDistance(_var.number(), p, next_closest_point);
-      // // Real dist_p_midpoint = _mesh.minPeriodicDistance(_var.number(), p, midpoint);
-      // //
-      // if (dist_p_closest < dist_p_nextclosest)
-      //   _centers[vp] = slope * lambda + midpoint + rdisp;
-      // if (dist_p_closest > dist_p_nextclosest)
-      //   _centers[vp] = slope * lambda + midpoint - rdisp;
-// *************************
-// ********* Remove blow line if Dihedral angle is being created with BubblesBicrystalIC Code
+// ********* This is modified in value() using code from BubblesBicrystalIC Code
       // Assigning points to vector
       _centers[vp] = slope * lambda + midpoint;
 
@@ -331,33 +313,22 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
 Real
 PolycrystalVoronoiVoidIC::value(const Point & p)
 {
-
-  // ******************* // Move this to value() and just add rdisp value if condition is met
+// From BubblesBicrystalIC
   Real rcurv = _radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
   Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
-        // // Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
+  // Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
   Real dist_p_closest = _mesh.minPeriodicDistance(_var.number(), p, closest_point);
   Real dist_p_nextclosest = mesh.minPeriodicDistance(_var.number(), p, next_closest_point);
-        // Real dist_p_midpoint = _mesh.minPeriodicDistance(_var.number(), p, midpoint);
-        //
-  // if (dist_p_closest < dist_p_nextclosest)
-  //    _centers[vp] = slope * lambda + midpoint + rdisp;
-  // if (dist_p_closest > dist_p_nextclosest)
-  //    _centers[vp] = slope * lambda + midpoint - rdisp;
-  // *************************
 
+// From PolycrystalVoronoiVoidIC
   Real value = 0.0;
-
-// From SmoothCircleBaseIC::value(p)
-  // Determine value for voids
-  // Real void_value = InitialCondition::value(p); // MultiSmoothCircleIC::value(p);
 
   Real void_value = _outvalue; // SBK modified from value to void_value
   Real val2 = 0.0;
 
   for (unsigned int vp = 0; vp < _numbub && void_value != _invalue; ++vp) // SBK mod
   {
-// **************************
+// ******* From BubblesBicrystalIC
     if (dist_p_closest < dist_p_nextclosest)
        _centers[vp] = _centers[vp] + rdisp; // slope * lambda + midpoint + rdisp;
     if (dist_p_closest > dist_p_nextclosest)
@@ -446,10 +417,12 @@ PolycrystalVoronoiVoidIC::computeCircleValue(const Point & p, const Point & cent
   Real dist = _mesh.minPeriodicDistance(_var.number(), l_p, l_center);
   // Above does this: Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
 
-  // // SBK:
+// From BubblesBicrystalIC
   Real rcurv = _radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
   Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
   Real local_radius = rcurv + _int_width / 2.0;
+
+// PolycrystalVoronoiVoidIC modified w/ BubblesBicrystalIC - rcurv, local_radius
   switch (_profile)
   {
     case ProfileType::COS:
@@ -461,11 +434,6 @@ PolycrystalVoronoiVoidIC::computeCircleValue(const Point & p, const Point & cent
         value = _invalue;
       else if (dist < rcurv + _int_width) // Smooth interface // dist < radius + _int_width / 2.0
       {
-        // Real rr = std::abs(dist - rcurv) / _int_width;
-        // Real ii = (3.0 * rr * rr - 2.0 * rr * rr * rr);
-        // Real hh = 1.0 - ii;
-        // value = 1.0 - ii * (1.0 - _outvalue);
-
         Real int_pos = (dist - local_radius + _int_width / 2.0) / _int_width;
         value = _outvalue + (_invalue - _outvalue) * (1.0 + std::cos(int_pos * libMesh::pi)) / 2.0;
       }
@@ -473,50 +441,13 @@ PolycrystalVoronoiVoidIC::computeCircleValue(const Point & p, const Point & cent
     }
 
     case ProfileType::TANH:
-      return (_invalue - _outvalue) * 0.5 * (std::tanh(2.0 * (radius - dist) / _int_width) + 1.0) +
+      return (_invalue - _outvalue) * 0.5 * (std::tanh(2.0 * (local_radius - dist) / _int_width) + 1.0) +
              _outvalue;
 
     default:
       mooseError("Internal error.");
   }
 }
-
-// ********************* should be in computeCircleValue()
-  // // // SBK: should this be in value() func?
-  // Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
-  //   // Bubble interior...
-  //   if (dist_p_center < rcurv)
-  //   {
-  //     switch (_structure_type)
-  //     {
-  //       case 0: // assigning values for grains (order parameters)
-  //         value = 0.0;
-  //         break;
-  //       case 1: // assigning values for voids (concentration)
-  //         value = 1.0;
-  //         break;
-  //     }
-  //   }
-  //
-  //   // Bubble interface...
-  //   if (dist_p_center >= rcurv && dist_p_center <= (rcurv + _wi))
-  //   {
-  //     Real rr = std::abs(dist_p_center - rcurv) / _wi;
-  //     Real ii = (3.0 * rr * rr - 2.0 * rr * rr * rr);
-  //     Real hh = 1.0 - ii;
-  //
-  //     switch (_structure_type)
-  //     {
-  //       case 0: // assigning values for grains (order parameters)
-  //         if (val > 0.0)
-  //           value = (1.0 - hh) * value;
-  //         break;
-  //       case 1: // assigning values for voids (concentration)
-  //         value = 1.0 - ii * (1.0 - _outvalue);;
-  //         break;
-  //     }
-  //   }
-// **********************
 
 // from SmoothCircleBaseIC. SBK modified from BubblesBicrystalIC
 RealGradient
@@ -534,11 +465,12 @@ PolycrystalVoronoiVoidIC::computeCircleGradient(const Point & p,
   // Compute the distance between the current point and the center
   Real dist = _mesh.minPeriodicDistance(_var.number(), l_p, l_center);
 
-  // // SBK:
+// From BubblesBicrystalIC
   Real rcurv = _radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
   Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
   Real local_radius = rcurv + _int_width / 2.0;
 
+// From PolycrystalVoronoiVoidIC, modified from BubblesBicrystalIC - rcurv, local_radius
   // early return if we are probing the center of the circle
   if (dist == 0.0)
     return 0.0;
@@ -558,7 +490,7 @@ PolycrystalVoronoiVoidIC::computeCircleGradient(const Point & p,
 
     case ProfileType::TANH:
       DvalueDr = -(_invalue - _outvalue) * 0.5 / _int_width * libMesh::pi *
-                 (1.0 - Utility::pow<2>(std::tanh(4.0 * (radius - dist) / _int_width)));
+                 (1.0 - Utility::pow<2>(std::tanh(4.0 * (local_radius - dist) / _int_width)));
       break;
 
     default:
@@ -567,67 +499,3 @@ PolycrystalVoronoiVoidIC::computeCircleGradient(const Point & p,
 
   return _mesh.minPeriodicVector(_var.number(), center, p) * (DvalueDr / dist);
 }
-
-      //
-      //
-      // if (dist <= rcurv) // Inside circle
-      //   value = _invalue;
-      // else if (dist < rcurv + _wi) // Smooth interface
-      // {
-      //   Real rr = std::abs(dist - rcurv) / _int_width;
-      //   Real ii = (3.0 * rr * rr - 2.0 * rr * rr * rr);
-      //   Real hh = 1.0 - ii;
-      //
-      //   value = 1.0 - ii * (1.0 - _outvalue);;
-      // }
-      // return value;
-
-//
-// {
-//   // Define center of lenticular bubble...
-//
-//   Point bub_center = _bottom_left + _range / 2.0;
-//   if (x <= _bottom_left(0) + _range(0) / 2)
-//     bub_center(0) = bub_center(0) + rdisp;
-//   if (x > _bottom_left(0) + _range(0) / 2)
-//     bub_center(0) = bub_center(0) - rdisp;
-//
-//   bub_center(1) = _yzpositions[bub](1);
-//   bub_center(2) = _yzpositions[bub](2);
-//
-//   Real dist = _mesh.minPeriodicDistance(_var.number(), p, bub_center);
-//
-//   // Bubble interior...
-//   if (dist < rcurv)
-//   {
-//     if (_phase == 2)
-//       val = 1.0;
-//     if (_phase == 0 || _phase == 1)
-//       val = 0.0;
-//   }
-//
-//   // Bubble interface...
-//   if (dist >= rcurv && dist <= (rcurv + _wi))
-//   {
-//     Real rr = std::abs(dist - rcurv) / _wi;
-//     Real ii = (3.0 * rr * rr - 2.0 * rr * rr * rr);
-//     Real hh = 1.0 - ii;
-//
-//     if (_phase == 2)
-//       val = 1.0 - ii * (1.0 - _c_outvalue);
-//     if (_phase == 0 || _phase == 1)
-//       if (val > 0.0)
-//         val = (1.0 - hh) * val;
-//   }
-// }
-
-// switch (_structure_type)
-// {
-//   case 0: // assigning values for grains (order parameters)
-//
-//     break;
-//
-//   case 1: // assigning values for voids (concentration)
-//
-//     break;
-// }
