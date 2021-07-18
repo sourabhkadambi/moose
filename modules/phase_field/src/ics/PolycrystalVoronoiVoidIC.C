@@ -115,6 +115,13 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
     //   try_again = false;
     //   num_tries++;
 
+    for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
+    {
+      _bottom_left(i) = _mesh.getMinInDimension(i);
+      _top_right(i) = _mesh.getMaxInDimension(i);
+    }
+    _range = _top_right - _bottom_left;
+
     Point rand_point;
 
     for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
