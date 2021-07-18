@@ -331,6 +331,8 @@ PolycrystalVoronoiVoidIC::value(const Point & p)
 
   Point closest_point = _centerpoints[diff[0].gr];
   Point next_closest_point = _centerpoints[diff[1].gr];
+  Point grcenters = _mesh.minPeriodicVector(_var.number(), closest_point, next_closest_point);
+  Point unit_grcenters = grcenters / std::sqrt(grcenters * grcenters);
 
   Real dist_p_closest = _mesh.minPeriodicDistance(_var.number(), p, closest_point);
   Real dist_p_nextclosest = _mesh.minPeriodicDistance(_var.number(), p, next_closest_point);
@@ -345,9 +347,9 @@ PolycrystalVoronoiVoidIC::value(const Point & p)
   {
 // ******* From BubblesBicrystalIC
     if (dist_p_closest < dist_p_nextclosest)
-       _centers[vp] = _centers[vp] + rdisp; // slope * lambda + midpoint + rdisp;
+       _centers[vp] = _centers[vp] + rdisp * unit_grcenters; // slope * lambda + midpoint + rdisp;
     if (dist_p_closest > dist_p_nextclosest)
-       _centers[vp] = _centers[vp] - rdisp; // slope * lambda + midpoint - rdisp;
+       _centers[vp] = _centers[vp] - rdisp * unit_grcenters; // slope * lambda + midpoint - rdisp;
 // **************************
     val2 = computeCircleValue(p, _centers[vp], _radii[vp]);
     if ((val2 > void_value && _invalue > _outvalue) || (val2 < void_value && _outvalue > _invalue))
@@ -433,8 +435,8 @@ PolycrystalVoronoiVoidIC::computeCircleValue(const Point & p, const Point & cent
   // Above does this: Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
 
 // From BubblesBicrystalIC
-  Real rcurv = _radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
-  Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
+  Real rcurv = radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
+  // Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
   Real local_radius = rcurv + _int_width / 2.0;
 
 // PolycrystalVoronoiVoidIC modified w/ BubblesBicrystalIC - rcurv, local_radius
@@ -481,8 +483,8 @@ PolycrystalVoronoiVoidIC::computeCircleGradient(const Point & p,
   Real dist = _mesh.minPeriodicDistance(_var.number(), l_p, l_center);
 
 // From BubblesBicrystalIC
-  Real rcurv = _radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
-  Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
+  Real rcurv = radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
+  // Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
   Real local_radius = rcurv + _int_width / 2.0;
 
 // From PolycrystalVoronoiVoidIC, modified from BubblesBicrystalIC - rcurv, local_radius
