@@ -317,8 +317,23 @@ PolycrystalVoronoiVoidIC::value(const Point & p)
   Real rcurv = _radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
   Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
   // Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
+  // Allow the vectors to be sorted based on their distance from the
+  // rand_point
+  std::vector<PolycrystalVoronoiVoidIC::DistancePoint> diff(_grain_num);
+
+  for (unsigned int gr = 0; gr < _grain_num; ++gr)
+  {
+    diff[gr].d = _mesh.minPeriodicDistance(_var.number(), p, _centerpoints[gr]);
+    diff[gr].gr = gr;
+  }
+
+  std::sort(diff.begin(), diff.end(), _customLess);
+
+  Point closest_point = _centerpoints[diff[0].gr];
+  Point next_closest_point = _centerpoints[diff[1].gr];
+
   Real dist_p_closest = _mesh.minPeriodicDistance(_var.number(), p, closest_point);
-  Real dist_p_nextclosest = mesh.minPeriodicDistance(_var.number(), p, next_closest_point);
+  Real dist_p_nextclosest = _mesh.minPeriodicDistance(_var.number(), p, next_closest_point);
 
 // From PolycrystalVoronoiVoidIC
   Real value = 0.0;
