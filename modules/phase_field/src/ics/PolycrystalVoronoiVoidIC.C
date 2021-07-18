@@ -23,6 +23,7 @@ PolycrystalVoronoiVoidIC::actionParameters()
 
   params.addRequiredParam<unsigned int>("op_num", "Number of order parameters");
   params.addRequiredParam<unsigned int>("grain_num", "Number of physical grains");
+  params.addRequiredParam<unsigned int>("total_bub", "Number of total bub");
   params.addRequiredParam<Real>("radius", "Mean radius value for the circles");
   params.addParam<bool>(
       "columnar_3D", false, "3D microstructure will be columnar in the z-direction?");
@@ -60,6 +61,7 @@ PolycrystalVoronoiVoidIC::PolycrystalVoronoiVoidIC(const InputParameters & param
     _structure_type(getParam<MooseEnum>("structure_type")),
     _op_num(getParam<unsigned int>("op_num")),
     _grain_num(getParam<unsigned int>("grain_num")),
+    _total_bub(getParam<unsigned int>("total_bub")),
     _radius(getParam<Real>("radius")),
     _op_index(getParam<unsigned int>("op_index")),
     _columnar_3D(getParam<bool>("columnar_3D")),
@@ -90,9 +92,9 @@ PolycrystalVoronoiVoidIC::initialSetup()
 void
 PolycrystalVoronoiVoidIC::computeCircleRadii()
 {
-  _radii.resize(_grain_num);
+  _radii.resize(_total_bub);
 
-  for (unsigned int i = 0; i < _grain_num; i++)
+  for (unsigned int i = 0; i < _total_bub; i++)
   {
     _radii[i] = _radius;
     _radii[i] = std::max(_radii[i], 0.0);
@@ -102,10 +104,14 @@ PolycrystalVoronoiVoidIC::computeCircleRadii()
 void
 PolycrystalVoronoiVoidIC::computeCircleCenters()
 {
-  _centers.resize(_grain_num); // here _numbub = num gr
+  _centers.resize(_total_bub); // here _numbub = num gr
 
-  // This Code will place void center points on grain boundaries
   for (unsigned int vp = 0; vp < _grain_num; ++vp)
+  {
+    _centers[vp] = _centerpoints[vp];
+  }
+  // This Code will place void center points on grain boundaries
+  for (unsigned int vp = _grain_num; vp < _total_bub; ++vp)
   {
     // bool try_again;
     // unsigned int num_tries = 0;
@@ -157,20 +163,30 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
 
     Real slope_dot = slope * slope;
     mooseAssert(slope_dot > 0, "The dot product of slope with itself is zero");
-    for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
-      lambda += (mid_rand_vector(i) * slope(i)) / slope_dot;
+
+    Point unit_slope = slope / std::sqrt(slope_dot);
+    Point unit_centers = diff_centerpoints / std::sqrt(diff_centerpoints * diff_centerpoints);
+
+    // dist_
+    // for p <
+
+    // for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
+    //   lambda += (mid_rand_vector(i) * slope(i)) / slope_dot;
 
 // ********* This is modified in value() using code from BubblesBicrystalIC Code
     // Assigning points to vector
     // _centers[vp] = slope * lambda + midpoint;
 
-      for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
-      {
+    for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
+    {
         _bottom_left(i) = _mesh.getMinInDimension(i);
         _top_right(i) = _mesh.getMaxInDimension(i);
-      }
 
-        _centers[vp] = midpoint; // _centerpoints[vp];
+        lambda += (mid_rand_vector(i) * slope(i)) / slope_dot;
+    }
+
+        _centers[vp] = midpoint + 2.0 * _radii[vp] * unit_centers; // unit_slope; // _centerpoints[vp];
+        _centers[vp] = slope * lambda + midpoint + rdisp * unit_centers;
       // }
 
       // Checking to see if points are in the domain ONLY WORKS FOR PERIODIC

@@ -37,6 +37,7 @@ protected:
 
   const unsigned int _op_num;
   const unsigned int _grain_num;
+  const unsigned int _total_bub;
   const Real _radius;
 
   const unsigned int _op_index;
@@ -59,6 +60,7 @@ protected:
 // SBK:
   Point _bottom_left;
   Point _top_right;
+  Point _range;
 
   /// Type for distance and point
   struct DistancePoint

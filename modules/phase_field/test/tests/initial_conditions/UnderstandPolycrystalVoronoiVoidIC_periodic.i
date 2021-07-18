@@ -14,6 +14,7 @@
 [GlobalParams]
   op_num = 8
   grain_num = 8
+  total_bub = 16
   var_name_base = gr
   int_width = 2
   invalue = 1
