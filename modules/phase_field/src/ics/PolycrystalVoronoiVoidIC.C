@@ -114,13 +114,50 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
     //   try_again = false;
     //   num_tries++;
 
+    std::vector<PolycrystalVoronoiVoidIC::DistancePoint> diff(_grain_num);
+
+    for (unsigned int gr = 0; gr < _grain_num; ++gr)
+    {
+      diff[gr].d = _mesh.minPeriodicDistance(_var.number(), rand_point, _centerpoints[gr]);
+      diff[gr].gr = gr;
+    }
+
+    std::sort(diff.begin(), diff.end(), _customLess);
+
+    Point closest_point = _centerpoints[diff[0].gr];
+    Point next_closest_point = _centerpoints[diff[1].gr];
+
+    // Find Slope of Line in the plane orthogonal to the diff_centerpoint
+    // vector
+    Point diff_centerpoints =
+        _mesh.minPeriodicVector(_var.number(), closest_point, next_closest_point);
+    Point diff_rand_center = _mesh.minPeriodicVector(_var.number(), closest_point, rand_point);
+    Point normal_vector = diff_centerpoints.cross(diff_rand_center);
+    Point slope = normal_vector.cross(diff_centerpoints);
+
+    // Midpoint position vector between two center points
+    Point midpoint = closest_point + (0.5 * diff_centerpoints);
+
+    // Solve for the scalar multiplier solution on the line
+    Real lambda = 0;
+    Point mid_rand_vector = _mesh.minPeriodicVector(_var.number(), midpoint, rand_point);
+
+    Real slope_dot = slope * slope;
+    mooseAssert(slope_dot > 0, "The dot product of slope with itself is zero");
+    for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
+      lambda += (mid_rand_vector(i) * slope(i)) / slope_dot;
+
+// ********* This is modified in value() using code from BubblesBicrystalIC Code
+    // Assigning points to vector
+    // _centers[vp] = slope * lambda + midpoint;
+
       for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
       {
         _bottom_left(i) = _mesh.getMinInDimension(i);
         _top_right(i) = _mesh.getMaxInDimension(i);
       }
 
-        _centers[vp] = _centerpoints[vp];
+        _centers[vp] = midpoint; // _centerpoints[vp];
       // }
 
       // Checking to see if points are in the domain ONLY WORKS FOR PERIODIC
