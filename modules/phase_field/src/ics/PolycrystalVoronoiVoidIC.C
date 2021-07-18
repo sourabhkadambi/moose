@@ -69,6 +69,7 @@ PolycrystalVoronoiVoidIC::PolycrystalVoronoiVoidIC(const InputParameters & param
   if (_invalue < _outvalue)
     mooseError("PolycrystalVoronoiVoidIC requires that the voids be "
                "represented with invalue > outvalue");
+  _random.seed(_tid, getParam<unsigned int>("rand_seed"));
 }
 
 void
@@ -118,7 +119,7 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
 
     for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
       rand_point(i) = _bottom_left(i) + _range(i) * _random.rand(_tid);
-      
+
     std::vector<PolycrystalVoronoiVoidIC::DistancePoint> diff(_grain_num);
 
     for (unsigned int gr = 0; gr < _grain_num; ++gr)
