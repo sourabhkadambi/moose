@@ -345,6 +345,7 @@ PolycrystalVoronoiVoidIC::value(const Point & p)
 
   for (unsigned int vp = 0; vp < _numbub && void_value != _invalue; ++vp) // SBK mod
   {
+    
 // ******* From BubblesBicrystalIC
     if (dist_p_closest < dist_p_nextclosest)
        _centers[vp] = _centers[vp] + rdisp * unit_grcenters; // slope * lambda + midpoint + rdisp;
