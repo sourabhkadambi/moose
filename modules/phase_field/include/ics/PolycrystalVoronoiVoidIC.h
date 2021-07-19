@@ -41,9 +41,10 @@ protected:
   //
   // virtual void initialSetup();
 // From SmoothCircleBaseIC.h
+// SBK concept
   virtual Real computeCircleValue(const Point & p, unsigned int & vp_index); // const Point & center, const Real & radius);
   virtual RealGradient
-  computeCircleGradient(const Point & p, const Point & center, const Real & radius);
+  computeCircleGradient(const Point & p, unsigned int & vp_index); // const Point & center, const Real & radius);
 
   virtual void computeCircleRadii(); // = 0;
   virtual void computeCircleCenters(); // = 0;
