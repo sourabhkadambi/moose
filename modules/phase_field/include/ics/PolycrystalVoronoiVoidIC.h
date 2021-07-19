@@ -28,26 +28,20 @@ public:
   static InputParameters actionParameters();
 
   PolycrystalVoronoiVoidIC(const InputParameters & parameters);
-// Public in SmoothCircleBaseIC, but need not be here
+
   virtual Real value(const Point & p);
   virtual RealGradient gradient(const Point & p);
 
   virtual void initialSetup();
 
 protected:
-// moved from public
-  // virtual Real value(const Point & p);
-  // virtual RealGradient gradient(const Point & p);
-  //
-  // virtual void initialSetup();
-// From SmoothCircleBaseIC.h
-// SBK concept
-  virtual Real computeCircleValue(const Point & p, unsigned int & vp_index); // const Point & center, const Real & radius);
-  virtual RealGradient
-  computeCircleGradient(const Point & p, unsigned int & vp_index); // const Point & center, const Real & radius);
 
-  virtual void computeCircleRadii(); // = 0;
-  virtual void computeCircleCenters(); // = 0;
+  virtual Real computeCircleValue(const Point & p, unsigned int & vp_index);
+  virtual RealGradient
+  computeCircleGradient(const Point & p, unsigned int & vp_index);
+
+  virtual void computeCircleRadii();
+  virtual void computeCircleCenters();
 
   MooseMesh & _mesh;
 
@@ -61,13 +55,10 @@ protected:
 
   std::vector<Point> _centers;
   std::vector<Real> _radii;
-  // SBK concept:
   std::vector<Point> _closest_points;
   std::vector<Point> _next_closest_points;
-  std::vector<Point> _pulled_centers;
   std::vector<Point> _pushed_centers;
-
-  // unsigned int vp_index;
+  std::vector<Point> _pulled_centers;
 
   enum class ProfileType
   {
@@ -76,7 +67,7 @@ protected:
   } _profile;
 
   MooseRandom _random;
-// From MultiSmoothCircleIC.h
+
   const unsigned int _numbub;
   const Real _bubspac;
 
@@ -90,27 +81,14 @@ protected:
   Point _top_right;
   Point _range;
 
-// From BubblesBicrystalIC
   const Real _theta;
 
-// From PolycrystalVoronoiVoidIC.h
   const MooseEnum _structure_type;
 
   const unsigned int _op_num;
   const unsigned int _op_index;
 
-  const bool _columnar_3D;
-
   const PolycrystalVoronoi & _poly_ic_uo;
-
-  const FileName _file_name;
-
-// Remove these overrides since they are now declared above
-  // virtual void computeCircleRadii() override;
-  // virtual void computeCircleCenters() override;
-
-  // virtual Real value(const Point & p) override;
-  // virtual RealGradient gradient(const Point & p) override;
 
   unsigned int _grain_num;
   std::vector<Point> _centerpoints;
