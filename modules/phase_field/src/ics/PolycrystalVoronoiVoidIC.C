@@ -275,9 +275,14 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
       _centers[vp] = slope * lambda + midpoint;
 
       Point unit_slope = slope / std::sqrt(slope_dot);
-      Point unit_centers = diff_centerpoints / std::sqrt(diff_centerpoints * diff_centerpoints);
-      _pulled_centers[vp] = midpoint - rdisp * unit_centers;
-      _pushed_centers[vp] = midpoint + rdisp * unit_centers;
+      Point unit_centerline = diff_centerpoints / std::sqrt(diff_centerpoints * diff_centerpoints);
+
+      Real rcurv = _radii[vp] / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
+      Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
+      // Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
+
+      _pulled_centers[vp] = midpoint - rdisp * unit_centerline;
+      _pushed_centers[vp] = midpoint + rdisp * unit_centerline;
 
       // Checking to see if points are in the domain ONLY WORKS FOR PERIODIC
       for (unsigned int i = 0; i < LIBMESH_DIM; i++)
@@ -364,14 +369,16 @@ PolycrystalVoronoiVoidIC::value(const Point & p)
 
   for (unsigned int vp = 0; vp < _numbub && void_value != _invalue; ++vp) // SBK mod
   {
-
+// SBK concept:
+    // vp_index = vp;
 // ******* From BubblesBicrystalIC
     // if (dist_p_closest < dist_p_nextclosest)
     //    _centers[vp] = _centers[vp] + rdisp * unit_grcenters; // slope * lambda + midpoint + rdisp;
     // if (dist_p_closest > dist_p_nextclosest)
     //    _centers[vp] = _centers[vp] - rdisp * unit_grcenters; // slope * lambda + midpoint - rdisp;
+
 // **************************
-    val2 = computeCircleValue(p, _centers[vp], _radii[vp]);
+    val2 = computeCircleValue(p, vp); // _centers[vp], _radii[vp]);
     if ((val2 > void_value && _invalue > _outvalue) || (val2 < void_value && _outvalue > _invalue))
       void_value = val2;
   }
@@ -418,11 +425,11 @@ PolycrystalVoronoiVoidIC::gradient(const Point & p)
 
   for (unsigned int vp = 0; vp < _numbub; ++vp)
   {
-    val2 = computeCircleValue(p, _centers[vp], _radii[vp]);
+    val2 = computeCircleValue(p, vp); // _centers[vp], _radii[vp]);
     if ((val2 > value && _invalue > _outvalue) || (val2 < value && _outvalue > _invalue))
     {
       value = val2;
-      void_gradient = computeCircleGradient(p, _centers[vp], _radii[vp]); // SBK mod: void_gradient
+      void_gradient = computeCircleGradient(p, vp); //  _centers[vp], _radii[vp]); // SBK mod: void_gradient
     }
   }
 
@@ -441,10 +448,18 @@ PolycrystalVoronoiVoidIC::gradient(const Point & p)
 // from SmoothCircleBaseIC: Modified from BubblesBicrystalIC
 // This does point value for voids. Not grain op
 Real
-PolycrystalVoronoiVoidIC::computeCircleValue(const Point & p, const Point & center, const Real & radius)
+PolycrystalVoronoiVoidIC::computeCircleValue(const Point & p, unsigned int & vp_index) // const Point & center, const Real & radius)
 {
-  Point l_center = center; // from _centers[vp]
+  // SBK concept:
+  Real l_vp = vp_index;
+  Point l_center = _centers[l_vp]; // center; // from _centers[vp]
   Point l_p = p;
+// SBK concept:
+  Point l_pulled = _pulled_centers[l_vp];
+  Point l_pushed = _pushed_centers[l_vp];
+  Point l_closest = _closest_points[l_vp];
+  Point l_next_closest = _next_closest_points[l_vp];
+
   if (!_3D_spheres) // Create 3D cylinders instead of spheres
   {
     l_p(2) = 0.0;
@@ -452,12 +467,17 @@ PolycrystalVoronoiVoidIC::computeCircleValue(const Point & p, const Point & cent
   }
   // Compute the distance between the current point and the center
   Real dist = _mesh.minPeriodicDistance(_var.number(), l_p, l_center);
+// SBK concept:
+  Real dist_p_pulled = _mesh.minPeriodicDistance(_var.number(), l_p, l_pulled);
+  Real dist_p_pushed = _mesh.minPeriodicDistance(_var.number(), l_p, l_pushed);
   // Above does this: Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
-
+// SBK concept:
+  Real dist_p_closest = _mesh.minPeriodicDistance(_var.number(), l_p, l_closest);
+  Real dist_p_next_closest = _mesh.minPeriodicDistance(_var.number(), l_p, l_next_closest);
 // From BubblesBicrystalIC
-  Real rcurv = radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
+  // Real rcurv = radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
   // Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
-  Real local_radius = rcurv + _int_width / 2.0;
+  // Real local_radius = rcurv + _int_width / 2.0;
 
 // PolycrystalVoronoiVoidIC modified w/ BubblesBicrystalIC - rcurv, local_radius
   switch (_profile)
@@ -467,19 +487,53 @@ PolycrystalVoronoiVoidIC::computeCircleValue(const Point & p, const Point & cent
       // Return value
       Real value = _outvalue; // Outside circle
 
-      if (dist <= rcurv) // Inside circle // dist <= radius - _int_width / 2.0
-        value = _invalue;
-      else if (dist < rcurv + _int_width) // Smooth interface // dist < radius + _int_width / 2.0
+      if (dist_p_closest < dist_p_next_closest)
       {
-        Real int_pos = (dist - local_radius + _int_width / 2.0) / _int_width;
-        value = _outvalue + (_invalue - _outvalue) * (1.0 + std::cos(int_pos * libMesh::pi)) / 2.0;
+        if (dist_p_pulled <= radius) // Inside circle // dist <= radius - _int_width / 2.0
+          value = _invalue;
+        else if (dist_p_pulled < radius + _int_width) // Smooth interface // dist < radius + _int_width / 2.0
+        {
+          Real int_pos = (dist_p_pulled - radius + _int_width / 2.0) / _int_width;
+          value = _outvalue + (_invalue - _outvalue) * (1.0 + std::cos(int_pos * libMesh::pi)) / 2.0;
+        }
+        // return value;
+      }
+      else if (dist_p_closest > dist_p_next_closest)
+      {
+        if (dist_p_pushed <= radius) // Inside circle // dist <= radius - _int_width / 2.0
+          value = _invalue;
+        else if (dist_p_pushed < radius + _int_width) // Smooth interface // dist < radius + _int_width / 2.0
+        {
+          Real int_pos = (dist_p_pushed - radius + _int_width / 2.0) / _int_width;
+          value = _outvalue + (_invalue - _outvalue) * (1.0 + std::cos(int_pos * libMesh::pi)) / 2.0;
+        }
+        // return value;
       }
       return value;
+
+      // if (dist <= radius) // Inside circle // dist <= radius - _int_width / 2.0
+      //   value = _invalue;
+      // else if (dist < radius + _int_width) // Smooth interface // dist < radius + _int_width / 2.0
+      // {
+      //   Real int_pos = (dist - radius + _int_width / 2.0) / _int_width;
+      //   value = _outvalue + (_invalue - _outvalue) * (1.0 + std::cos(int_pos * libMesh::pi)) / 2.0;
+      // }
+      // return value;
     }
 
     case ProfileType::TANH:
-      return (_invalue - _outvalue) * 0.5 * (std::tanh(2.0 * (local_radius - dist) / _int_width) + 1.0) +
-             _outvalue;
+    {
+      if (dist_p_closest < dist_p_next_closest)
+      {
+        return (_invalue - _outvalue) * 0.5 * (std::tanh(2.0 * (radius - dist_p_pulled) / _int_width) + 1.0) +
+              _outvalue;
+      }
+      else if (dist_p_closest > dist_p_next_closest)
+      {
+        return (_invalue - _outvalue) * 0.5 * (std::tanh(2.0 * (radius - dist_p_pushed) / _int_width) + 1.0) +
+                _outvalue;
+      }
+    }
 
     default:
       mooseError("Internal error.");
@@ -488,12 +542,22 @@ PolycrystalVoronoiVoidIC::computeCircleValue(const Point & p, const Point & cent
 
 // from SmoothCircleBaseIC. SBK modified from BubblesBicrystalIC
 RealGradient
-PolycrystalVoronoiVoidIC::computeCircleGradient(const Point & p,
-                                          const Point & center,
-                                          const Real & radius)
+PolycrystalVoronoiVoidIC::computeCircleGradient(const Point & p, , unsigned int & vp_index)
+                                          // const Point & center,
+                                          // const Real & radius)
 {
-  Point l_center = center;
+  // Point l_center = center;
+  // Point l_p = p;
+  // SBK concept:
+  Real l_vp = vp_index;
+  Point l_center = _centers[l_vp]; // center; // from _centers[vp]
   Point l_p = p;
+// SBK concept:
+  Point l_pulled = _pulled_centers[l_vp];
+  Point l_pushed = _pushed_centers[l_vp];
+  Point l_closest = _closest_points[l_vp];
+  Point l_next_closest = _next_closest_points[l_vp];
+
   if (!_3D_spheres) // Create 3D cylinders instead of spheres
   {
     l_p(2) = 0.0;
@@ -501,38 +565,72 @@ PolycrystalVoronoiVoidIC::computeCircleGradient(const Point & p,
   }
   // Compute the distance between the current point and the center
   Real dist = _mesh.minPeriodicDistance(_var.number(), l_p, l_center);
+  // SBK concept:
+  Real dist_p_pulled = _mesh.minPeriodicDistance(_var.number(), l_p, l_pulled);
+  Real dist_p_pushed = _mesh.minPeriodicDistance(_var.number(), l_p, l_pushed);
+  // Above does this: Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
+  // SBK concept:
+  Real dist_p_closest = _mesh.minPeriodicDistance(_var.number(), l_p, l_closest);
+  Real dist_p_next_closest = _mesh.minPeriodicDistance(_var.number(), l_p, l_next_closest);
 
 // From BubblesBicrystalIC
-  Real rcurv = radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
+  // Real rcurv = radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
   // Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
-  Real local_radius = rcurv + _int_width / 2.0;
+  // Real local_radius = rcurv + _int_width / 2.0;
 
 // From PolycrystalVoronoiVoidIC, modified from BubblesBicrystalIC - rcurv, local_radius
   // early return if we are probing the center of the circle
-  if (dist == 0.0)
-    return 0.0;
+  // if (dist == 0.0)
+  //   return 0.0;
+
+  if ((dist_p_closest < dist_p_next_closest && dist_p_pulled == 0.0) ||
+      (dist_p_closest > dist_p_next_closest && dist_p_pushed == 0.0))
+    return 0.0
 
   Real DvalueDr = 0.0;
   switch (_profile)
   {
     case ProfileType::COS:
-      if (dist < rcurv + _int_width && dist >= rcurv) // dist < radius + _int_width / 2.0 && dist > radius - _int_width / 2.0
+    {
+      if (dist_p_closest < dist_p_next_closest)
       {
-        const Real int_pos = (dist - rcurv + _int_width) / _int_width; // (dist - radius + _int_width / 2.0) / _int_width;
-        const Real Dint_posDr = 1.0 / _int_width;
-        DvalueDr = Dint_posDr * (_invalue - _outvalue) *
-                   (-std::sin(int_pos * libMesh::pi) * libMesh::pi) / 2.0;
+        if (dist_p_pulled < radius + _int_width && dist_p_pulled >= radius) // dist < radius + _int_width / 2.0 && dist > radius - _int_width / 2.0
+        {
+          const Real int_pos = (dist_p_pulled - radius) / _int_width; // (dist - radius + _int_width / 2.0) / _int_width;
+        }
       }
-      break;
+      else if (dist_p_closest > dist_p_next_closest)
+      {
+        if (dist_p_pushed < radius + _int_width && dist_p_pushed >= radius) // dist < radius + _int_width / 2.0 && dist > radius - _int_width / 2.0
+        {
+          const Real int_pos = (dist_p_pushed - radius) / _int_width; // (dist - radius + _int_width / 2.0) / _int_width;
+        }
+      }
+      const Real Dint_posDr = 1.0 / _int_width;
+      DvalueDr = Dint_posDr * (_invalue - _outvalue) *
+                (-std::sin(int_pos * libMesh::pi) * libMesh::pi) / 2.0;
+
+      return _mesh.minPeriodicVector(_var.number(), l_center, l_p) * (DvalueDr / dist_p_pushed);
+    }
 
     case ProfileType::TANH:
-      DvalueDr = -(_invalue - _outvalue) * 0.5 / _int_width * libMesh::pi *
-                 (1.0 - Utility::pow<2>(std::tanh(4.0 * (local_radius - dist) / _int_width)));
-      break;
+    {
+      if (dist_p_closest < dist_p_next_closest)
+      {
+        DvalueDr = -(_invalue - _outvalue) * 0.5 / _int_width * libMesh::pi *
+                  (1.0 - Utility::pow<2>(std::tanh(4.0 * (radius - dist_p_pulled) / _int_width)));
+      }
+      if (dist_p_closest > dist_p_next_closest)
+      {
+        DvalueDr = -(_invalue - _outvalue) * 0.5 / _int_width * libMesh::pi *
+                  (1.0 - Utility::pow<2>(std::tanh(4.0 * (radius - dist_p_pushed) / _int_width)));
+      }
+      return _mesh.minPeriodicVector(_var.number(), l_center, l_p) * (DvalueDr / dist_p_pushed);
+    }
 
     default:
       mooseError("Internal error.");
   }
 
-  return _mesh.minPeriodicVector(_var.number(), center, p) * (DvalueDr / dist);
+  // return _mesh.minPeriodicVector(_var.number(), l_center, l_p) * (DvalueDr / dist);
 }

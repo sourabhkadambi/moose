@@ -41,7 +41,7 @@ protected:
   //
   // virtual void initialSetup();
 // From SmoothCircleBaseIC.h
-  virtual Real computeCircleValue(const Point & p, const Point & center, const Real & radius);
+  virtual Real computeCircleValue(const Point & p, unsigned int & vp_index); // const Point & center, const Real & radius);
   virtual RealGradient
   computeCircleGradient(const Point & p, const Point & center, const Real & radius);
 
@@ -65,6 +65,8 @@ protected:
   std::vector<Point> _next_closest_points;
   std::vector<Point> _pulled_centers;
   std::vector<Point> _pushed_centers;
+
+  // unsigned int vp_index;
 
   enum class ProfileType
   {
