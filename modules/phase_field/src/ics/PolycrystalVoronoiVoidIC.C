@@ -136,6 +136,27 @@ PolycrystalVoronoiVoidIC::PolycrystalVoronoiVoidIC(const InputParameters & param
 void
 PolycrystalVoronoiVoidIC::initialSetup()
 {
+// From PolycrystalVoronoiVoidIC:
+  if (_op_num <= _op_index)
+               mooseError("op_index is too large in CircleGrainVoidIC");
+  // Obtain total number and centerpoints of the grains
+  _grain_num = _poly_ic_uo.getNumGrains();
+  _centerpoints = _poly_ic_uo.getGrainCenters();
+
+  // From MultiSmoothCircleIC:
+    // Set up domain bounds with mesh tools
+    for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
+    {
+      _bottom_left(i) = _mesh.getMinInDimension(i);
+      _top_right(i) = _mesh.getMaxInDimension(i);
+    }
+    _range = _top_right - _bottom_left;
+
+    // a variation is provided, but the type is set to 'none'
+    if (_radius_variation > 0.0 && _radius_variation_type == 2)
+      mooseError("If radius_variation > 0.0, you must pass in a radius_variation_type in "
+                 "MultiSmoothCircleIC");
+
 // From SmoothCircleBaseIC:
   // Compute radii and centers and initialize vector sizes
   computeCircleRadii();
@@ -146,28 +167,6 @@ PolycrystalVoronoiVoidIC::initialSetup()
 
   if (_numbub < 1) // SBK mod: as above
     mooseError("_center and _radii were not initialized in the Circle IC");
-
-// From MultiSmoothCircleIC:
-  // Set up domain bounds with mesh tools
-  for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
-  {
-    _bottom_left(i) = _mesh.getMinInDimension(i);
-    _top_right(i) = _mesh.getMaxInDimension(i);
-  }
-  _range = _top_right - _bottom_left;
-
-  // a variation is provided, but the type is set to 'none'
-  if (_radius_variation > 0.0 && _radius_variation_type == 2)
-    mooseError("If radius_variation > 0.0, you must pass in a radius_variation_type in "
-               "MultiSmoothCircleIC");
-
-// From PolycrystalVoronoiVoidIC:
-  if (_op_num <= _op_index)
-               mooseError("op_index is too large in CircleGrainVoidIC");
-  // Obtain total number and centerpoints of the grains
-  _grain_num = _poly_ic_uo.getNumGrains();
-  _centerpoints = _poly_ic_uo.getGrainCenters();
-
 }
 
 // from MultiSmoothCircleIC::computeCircleRadii(), overrides SmoothCircleBaseIC::computeCircleRadii()
@@ -313,29 +312,29 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
 Real
 PolycrystalVoronoiVoidIC::value(const Point & p)
 {
-// From BubblesBicrystalIC
-  Real rcurv = _radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
-  Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
-  // Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
-  // Allow the vectors to be sorted based on their distance from the
-  // rand_point
-  std::vector<PolycrystalVoronoiVoidIC::DistancePoint> diff(_grain_num);
-
-  for (unsigned int gr = 0; gr < _grain_num; ++gr)
-  {
-    diff[gr].d = _mesh.minPeriodicDistance(_var.number(), p, _centerpoints[gr]);
-    diff[gr].gr = gr;
-  }
-
-  std::sort(diff.begin(), diff.end(), _customLess);
-
-  Point closest_point = _centerpoints[diff[0].gr];
-  Point next_closest_point = _centerpoints[diff[1].gr];
-  Point grcenters = _mesh.minPeriodicVector(_var.number(), closest_point, next_closest_point);
-  Point unit_grcenters = grcenters / std::sqrt(grcenters * grcenters);
-
-  Real dist_p_closest = _mesh.minPeriodicDistance(_var.number(), p, closest_point);
-  Real dist_p_nextclosest = _mesh.minPeriodicDistance(_var.number(), p, next_closest_point);
+// // From BubblesBicrystalIC
+//   Real rcurv = _radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
+//   Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
+//   // Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
+//   // Allow the vectors to be sorted based on their distance from the
+//   // rand_point
+//   std::vector<PolycrystalVoronoiVoidIC::DistancePoint> diff(_grain_num);
+//
+//   for (unsigned int gr = 0; gr < _grain_num; ++gr)
+//   {
+//     diff[gr].d = _mesh.minPeriodicDistance(_var.number(), p, _centerpoints[gr]);
+//     diff[gr].gr = gr;
+//   }
+//
+//   std::sort(diff.begin(), diff.end(), _customLess);
+//
+//   Point closest_point = _centerpoints[diff[0].gr];
+//   Point next_closest_point = _centerpoints[diff[1].gr];
+//   Point grcenters = _mesh.minPeriodicVector(_var.number(), closest_point, next_closest_point);
+//   Point unit_grcenters = grcenters / std::sqrt(grcenters * grcenters);
+//
+//   Real dist_p_closest = _mesh.minPeriodicDistance(_var.number(), p, closest_point);
+//   Real dist_p_nextclosest = _mesh.minPeriodicDistance(_var.number(), p, next_closest_point);
 
 // From PolycrystalVoronoiVoidIC
   Real value = 0.0;
@@ -345,12 +344,12 @@ PolycrystalVoronoiVoidIC::value(const Point & p)
 
   for (unsigned int vp = 0; vp < _numbub && void_value != _invalue; ++vp) // SBK mod
   {
-    
+
 // ******* From BubblesBicrystalIC
-    if (dist_p_closest < dist_p_nextclosest)
-       _centers[vp] = _centers[vp] + rdisp * unit_grcenters; // slope * lambda + midpoint + rdisp;
-    if (dist_p_closest > dist_p_nextclosest)
-       _centers[vp] = _centers[vp] - rdisp * unit_grcenters; // slope * lambda + midpoint - rdisp;
+    // if (dist_p_closest < dist_p_nextclosest)
+    //    _centers[vp] = _centers[vp] + rdisp * unit_grcenters; // slope * lambda + midpoint + rdisp;
+    // if (dist_p_closest > dist_p_nextclosest)
+    //    _centers[vp] = _centers[vp] - rdisp * unit_grcenters; // slope * lambda + midpoint - rdisp;
 // **************************
     val2 = computeCircleValue(p, _centers[vp], _radii[vp]);
     if ((val2 > void_value && _invalue > _outvalue) || (val2 < void_value && _outvalue > _invalue))

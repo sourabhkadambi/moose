@@ -29,17 +29,17 @@ public:
 
   PolycrystalVoronoiVoidIC(const InputParameters & parameters);
 // Public in SmoothCircleBaseIC, but need not be here
-  // virtual Real value(const Point & p);
-  // virtual RealGradient gradient(const Point & p);
-  //
-  // virtual void initialSetup();
-
-protected:
-// moved from public
   virtual Real value(const Point & p);
   virtual RealGradient gradient(const Point & p);
 
   virtual void initialSetup();
+
+protected:
+// moved from public
+  // virtual Real value(const Point & p);
+  // virtual RealGradient gradient(const Point & p);
+  //
+  // virtual void initialSetup();
 // From SmoothCircleBaseIC.h
   virtual Real computeCircleValue(const Point & p, const Point & center, const Real & radius);
   virtual RealGradient
@@ -84,7 +84,7 @@ protected:
 
 // From BubblesBicrystalIC
   const Real _theta;
-  
+
 // From PolycrystalVoronoiVoidIC.h
   const MooseEnum _structure_type;
 
