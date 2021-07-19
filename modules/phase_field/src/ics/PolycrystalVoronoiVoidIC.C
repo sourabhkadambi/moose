@@ -277,12 +277,14 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
       Point unit_slope = slope / std::sqrt(slope_dot);
       Point unit_centerline = diff_centerpoints / std::sqrt(diff_centerpoints * diff_centerpoints);
 
-      Real rcurv = _radii[vp] / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
-      Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
+      // Real rcurv = _radii[vp] / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
+      Real rdisp = _radii[vp] * std::cos(_theta * libMesh::pi / 180.0);
       // Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
 
-      _pulled_centers[vp] = midpoint - rdisp * unit_centerline;
-      _pushed_centers[vp] = midpoint + rdisp * unit_centerline;
+      // _pulled_centers[vp] = midpoint + rdisp * unit_centerline;
+      // _pushed_centers[vp] = midpoint - rdisp * unit_centerline;
+      _pulled_centers[vp] = _centers[vp] + rdisp * unit_centerline;
+      _pushed_centers[vp] = _centers[vp] - rdisp * unit_centerline;
 
       // Checking to see if points are in the domain ONLY WORKS FOR PERIODIC
       for (unsigned int i = 0; i < LIBMESH_DIM; i++)
@@ -310,7 +312,7 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
         min_rij_1 = _range.norm();
         min_rij_2 = _range.norm();
 
-        rij_diff_tol = 0.1 * _radius;
+        rij_diff_tol = 0.1 * _radius; // SBK mod
 
         for (unsigned int gr = 0; gr < _grain_num; ++gr)
         {

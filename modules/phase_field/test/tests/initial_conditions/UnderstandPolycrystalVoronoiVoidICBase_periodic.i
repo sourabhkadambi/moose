@@ -1,8 +1,8 @@
 [Mesh]
   type = GeneratedMesh
   dim = 2
-  nx = 85
-  ny = 85
+  nx = 50
+  ny = 50
   nz = 0
   xmax = 250
   ymax = 250
@@ -16,13 +16,13 @@
   grain_num = 8
   # total_bub = 16
   var_name_base = gr
-  int_width = 2
+  int_width = 5
   invalue = 1
   outvalue = 0.1
-  radius = 5
+  radius = 15
   contact_angle = 70
-  numbub = 15
-  bubspac = 22
+  numbub = 10
+  bubspac = 20
   # num_tries = 100
 []
 
@@ -61,7 +61,7 @@
 [UserObjects]
   [./voronoi]
     type = PolycrystalVoronoi
-    rand_seed = 12444 # 10
+    rand_seed = 15997 # 10
     # int_width = 0
   [../]
 []
