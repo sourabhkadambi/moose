@@ -40,6 +40,8 @@ protected:
   virtual RealGradient
   computeCircleGradient(const Point & p, unsigned int & vp_index);
 
+  // virtual void computePhaseSize();
+  // virtual void computePhaseCenters();
   virtual void computeCircleRadii();
   virtual void computeCircleCenters();
 

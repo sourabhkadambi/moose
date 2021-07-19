@@ -27,6 +27,7 @@ PolycrystalVoronoiVoidIC::actionParameters()
   params.addParam<Real>(
       "int_width", 0.0, "The interfacial width of the void surface.  Defaults to sharp interface");
   params.addParam<bool>("3D_spheres", true, "in 3D, whether the objects are spheres or columns");
+  // params.addParam<bool>("lenticular", false, "Is the phase at grain boundary lenticular?");
   params.addParam<bool>("zero_gradient",
                         false,
                         "Set the gradient DOFs to zero. This can avoid "
@@ -36,22 +37,25 @@ PolycrystalVoronoiVoidIC::actionParameters()
   MooseEnum profileType("COS TANH", "COS");
   params.addParam<MooseEnum>(
       "profile", profileType, "Functional dependence for the interface profile");
-// From MultiSmoothCircleIC::validParams()
   params.addRequiredParam<unsigned int>("numbub", "The number of bubbles to place");
   params.addRequiredParam<Real>("bubspac",
                                 "minimum spacing of bubbles, measured from center to center");
   params.addParam<unsigned int>("numtries", 1000, "The number of tries");
+  // Accept either: radius (or) lens_length and contact_angle
+  // sbk: radius or lens length
   params.addRequiredParam<Real>("radius", "Mean radius value for the circles");
+  // params.addParam<Real>("lens_half_length", "Half-length of the grain boundary lenticular phase");
   params.addParam<Real>("radius_variation",
                         0.0,
                         "Plus or minus fraction of random variation in "
                         "the bubble radius for uniform, standard "
                         "deviation for normal");
   MooseEnum rand_options("uniform normal none", "none");
+  // size_variation_type for radius (or) lens_half_length
   params.addParam<MooseEnum>("radius_variation_type",
                              rand_options,
                              "Type of distribution that random circle radii will follow");
-  params.addRequiredParam<Real>("contact_angle", "The contact angle of the bubble");
+  params.addParam<Real>("contact_angle", 0.0, "Contact angle of the phase with grain boundary (in degrees)");
   params.addRequiredParam<unsigned int>("op_num", "Number of order parameters");
   return params;
 }
@@ -83,6 +87,7 @@ PolycrystalVoronoiVoidIC::PolycrystalVoronoiVoidIC(const InputParameters & param
   _outvalue(parameters.get<Real>("outvalue")),
   _int_width(parameters.get<Real>("int_width")),
   _3D_spheres(parameters.get<bool>("3D_spheres")),
+  // _lenticular(parameters.get<bool>("lenticular")),
   _zero_gradient(parameters.get<bool>("zero_gradient")),
   _num_dim(_3D_spheres ? 3 : 2),
   _profile(getParam<MooseEnum>("profile").getEnum<ProfileType>()),
@@ -90,6 +95,8 @@ PolycrystalVoronoiVoidIC::PolycrystalVoronoiVoidIC(const InputParameters & param
   _bubspac(getParam<Real>("bubspac")),
   _max_num_tries(getParam<unsigned int>("numtries")),
   _radius(getParam<Real>("radius")),
+  // _size_variation(getParam<Real>("size_variation")),
+  // _size_variation_type(getParam<MooseEnum>("size_variation_type")),
   _radius_variation(getParam<Real>("radius_variation")),
   _radius_variation_type(getParam<MooseEnum>("radius_variation_type")),
   _theta(getParam<Real>("contact_angle")),
@@ -138,8 +145,10 @@ PolycrystalVoronoiVoidIC::initialSetup()
                "MultiSmoothCircleIC");
 
   // Compute radii and centers and initialize vector sizes
-  computeCircleRadii(); // just creates vector _radii that can be queried
-  computeCircleCenters();// just creates vector _centers that can be queried
+  // computePhaseSize();
+  // computePhaseCenters();
+  computeCircleRadii();
+  computeCircleCenters();
 
   if (_numbub != _radii.size())
     mooseError("_center and _radii vectors are not the same size in the Circle IC");
@@ -149,7 +158,7 @@ PolycrystalVoronoiVoidIC::initialSetup()
 }
 
 void
-PolycrystalVoronoiVoidIC::computeCircleRadii()
+PolycrystalVoronoiVoidIC::computeCircleRadii() // computePhaseSize
 {
   _radii.resize(_numbub);
 
@@ -173,7 +182,7 @@ PolycrystalVoronoiVoidIC::computeCircleRadii()
 }
 
 void
-PolycrystalVoronoiVoidIC::computeCircleCenters()
+PolycrystalVoronoiVoidIC::computeCircleCenters() // computePhaseCenters
 {
   _centers.resize(_numbub);
   _closest_points.resize(_numbub);
