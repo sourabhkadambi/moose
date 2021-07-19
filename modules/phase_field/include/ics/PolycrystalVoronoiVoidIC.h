@@ -60,6 +60,11 @@ protected:
 
   std::vector<Point> _centers;
   std::vector<Real> _radii;
+  // SBK concept:
+  std::vector<Point> _closest_points;
+  std::vector<Point> _next_closest_points;
+  std::vector<Point> _pulled_centers;
+  std::vector<Point> _pushed_centers;
 
   enum class ProfileType
   {

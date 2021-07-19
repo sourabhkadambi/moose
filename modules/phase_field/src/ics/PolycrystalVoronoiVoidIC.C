@@ -159,8 +159,14 @@ PolycrystalVoronoiVoidIC::initialSetup()
 
 // From SmoothCircleBaseIC:
   // Compute radii and centers and initialize vector sizes
-  computeCircleRadii();
-  computeCircleCenters();
+  computeCircleRadii(); // just creates vector _radii that can be queried
+  computeCircleCenters();// just creates vector _centers that can be queried
+
+  //SBK concept:
+  // computeDisplacedCircleCenters();
+
+  // SBK concept: close - found better
+  // computeClosestGrainCenters();
 
   if (_numbub != _radii.size()) // SBK modified _centers.size() to _numbub
     mooseError("_center and _radii vectors are not the same size in the Circle IC");
@@ -199,6 +205,11 @@ void
 PolycrystalVoronoiVoidIC::computeCircleCenters()
 {
   _centers.resize(_numbub);
+  // SBK concept;
+  _closest_points.resize(_numbub);
+  _next_closest_points.resize(_numbub);
+  _pulled_centers.resize(_numbub);
+  _pushed_centers.resize(_numbub);
 
   // This Code will place void center points on grain boundaries
   for (unsigned int vp = 0; vp < _numbub; ++vp)
@@ -235,6 +246,10 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
       Point closest_point = _centerpoints[diff[0].gr];
       Point next_closest_point = _centerpoints[diff[1].gr];
 
+      //SBK concept:
+      _closest_points[vp] = closest_point;
+      _next_closest_points[vp] = next_closest_point;
+
       // Find Slope of Line in the plane orthogonal to the diff_centerpoint
       // vector
       Point diff_centerpoints =
@@ -258,6 +273,11 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
 // ********* This is modified in value() using code from BubblesBicrystalIC Code
       // Assigning points to vector
       _centers[vp] = slope * lambda + midpoint;
+
+      Point unit_slope = slope / std::sqrt(slope_dot);
+      Point unit_centers = diff_centerpoints / std::sqrt(diff_centerpoints * diff_centerpoints);
+      _pulled_centers[vp] = midpoint - rdisp * unit_centers;
+      _pushed_centers[vp] = midpoint + rdisp * unit_centers;
 
       // Checking to see if points are in the domain ONLY WORKS FOR PERIODIC
       for (unsigned int i = 0; i < LIBMESH_DIM; i++)
