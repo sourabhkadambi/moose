@@ -343,11 +343,25 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
 
         std::sort(diff.begin(), diff.end(), _customLess);
 
-        Point closest_point = _centerpoints[diff[0].gr];
-
-        for (unsigned int gr = 0; gr < _grain_num - 1.0; ++gr)
+        // Point closest_point = _centerpoints[diff[0].gr];
+        //
+        // for (unsigned int gr0 = 0; gr0 < _grain_num; ++gr0)
+        // {
+          // Point closest_point = _centerpoints[diff[gr0].gr];
+          Point closest_point = _centerpoints[diff[0].gr];
+        //
+        // for (unsigned int gr = 0; gr < _grain_num; ++gr)
+        // {
+        // if (gr != gr0)
+        // {
+        for (unsigned int gr = 1; gr < _grain_num; ++gr)
+        // for (unsigned int gr = 1; gr < 4; ++gr)
         {
+          // if (try_again == true)
+          //   break;
+
           Point next_closest_point = _centerpoints[diff[gr].gr];
+          // Point next_closest_point = _centerpoints[diff[1].gr];
 
           Point diff_centerpoints =
               _mesh.minPeriodicVector(_var.number(), closest_point, next_closest_point);
@@ -382,6 +396,9 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
             break;
           }
         }
+        // }
+        // }
+        // }
       }
 
     } while (try_again == true);

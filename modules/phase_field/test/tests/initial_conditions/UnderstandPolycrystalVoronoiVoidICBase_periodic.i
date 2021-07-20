@@ -12,8 +12,8 @@
 []
 
 [GlobalParams]
-  op_num = 8
-  grain_num = 8
+  op_num = 3
+  grain_num = 3
   # total_bub = 16
   var_name_base = gr
   int_width = 2
@@ -22,7 +22,7 @@
   radius = 3
   contact_angle = 70
   zone_scale = 5
-  numbub = 100
+  numbub = 50
   bubspac = 15
   numtries = 1e5
 []
@@ -84,7 +84,7 @@
   [./BndsCalc]
     type = BndsCalcAux
     variable = bnds
-    v = 'gr0 gr1 gr2 gr3 gr4 gr5 gr6 gr7 c'
+    v = 'gr0 gr1 gr2 c'
     execute_on = 'timestep_end'
   [../]
 []
