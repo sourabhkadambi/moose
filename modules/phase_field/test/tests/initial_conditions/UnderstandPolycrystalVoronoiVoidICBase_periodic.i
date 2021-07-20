@@ -19,11 +19,12 @@
   int_width = 2
   invalue = 1
   outvalue = 0.1
-  radius = 5
+  radius = 3
   contact_angle = 70
-  numbub = 30
-  bubspac = 20
-  # num_tries = 100
+  zone_scale = 5
+  numbub = 100
+  bubspac = 15
+  numtries = 1e5
 []
 
 [Variables]

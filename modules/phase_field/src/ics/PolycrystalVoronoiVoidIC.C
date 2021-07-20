@@ -44,6 +44,7 @@ PolycrystalVoronoiVoidIC::actionParameters()
                                 "minimum spacing of bubbles, measured from center to center");
   params.addParam<unsigned int>("numtries", 1000, "The number of tries");
   params.addRequiredParam<Real>("radius", "Mean radius value for the circles");
+  params.addRequiredParam<Real>("zone_scale", "Denuded zone width = zone_scale*radius");
   params.addParam<Real>("radius_variation",
                         0.0,
                         "Plus or minus fraction of random variation in "
@@ -103,6 +104,7 @@ PolycrystalVoronoiVoidIC::PolycrystalVoronoiVoidIC(const InputParameters & param
   _bubspac(getParam<Real>("bubspac")),
   _max_num_tries(getParam<unsigned int>("numtries")),
   _radius(getParam<Real>("radius")),
+  _zone_scale(getParam<Real>("zone_scale")),
   _radius_variation(getParam<Real>("radius_variation")),
   _radius_variation_type(getParam<MooseEnum>("radius_variation_type")),
 // From BubblesBicrystalIC
@@ -330,6 +332,8 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
 // Point unit_slope = slope / std::sqrt(slope_dot);
 // Point unit_centerline = diff_centerpoints / std::sqrt(diff_centerpoints * diff_centerpoints);
 
+        Real diff_tol = _zone_scale * _radius;
+
         std::vector<PolycrystalVoronoiVoidIC::DistancePoint> diff(_grain_num);
         for (unsigned int gr = 0; gr < _grain_num; ++gr)
         {
@@ -340,10 +344,13 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
         std::sort(diff.begin(), diff.end(), _customLess);
 
         Point closest_point = _centerpoints[diff[0].gr];
-        Point next_closest_point = _centerpoints[diff[1].gr];
 
-        Point diff_centerpoints =
-            _mesh.minPeriodicVector(_var.number(), closest_point, next_closest_point);
+        for (unsigned int gr = 0; gr < _grain_num - 1.0; ++gr)
+        {
+          Point next_closest_point = _centerpoints[diff[gr].gr];
+
+          Point diff_centerpoints =
+              _mesh.minPeriodicVector(_var.number(), closest_point, next_closest_point);
 
         // Point slope = normal_vector.cross(diff_centerpoints);
         // Real slope_dot = slope * slope;
@@ -359,19 +366,22 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
         //
         // Point project_center = _centers[vp] + unit_centerline
         //
-        Real diff_tol = 2.0 * _radius;
 
-        Point midpoint = closest_point + (0.5 * diff_centerpoints);
 
-        Point diff_mid_center =
-            _mesh.minPeriodicVector(_var.number(), midpoint, _centers[vp]);
+          Point midpoint = closest_point + (0.5 * diff_centerpoints);
 
-        Point unit_centerline = diff_centerpoints / std::sqrt(diff_centerpoints * diff_centerpoints);
-        Real normal_dist = diff_mid_center * unit_centerline;
+          Point diff_mid_center =
+              _mesh.minPeriodicVector(_var.number(), midpoint, _centers[vp]);
 
-        if (std::abs(normal_dist) < diff_tol)
-          try_again = true;
+          Point unit_centerline = diff_centerpoints / std::sqrt(diff_centerpoints * diff_centerpoints);
+          Real normal_dist = diff_mid_center * unit_centerline;
 
+          if (std::abs(normal_dist) < diff_tol)
+          {
+            try_again = true;
+            break;
+          }
+        }
       }
 
     } while (try_again == true);

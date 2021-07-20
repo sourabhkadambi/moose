@@ -75,6 +75,7 @@ protected:
   const unsigned int _max_num_tries;
 
   const Real _radius;
+  const Real _zone_scale;
   const Real _radius_variation;
   const MooseEnum _radius_variation_type;
 
