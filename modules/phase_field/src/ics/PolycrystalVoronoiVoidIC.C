@@ -327,9 +327,9 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
         Real next_closest_dist = diff[1].d;
 
         Real diff_tol;
-        diff_tol = 0.1 * _radius;
+        diff_tol = 2.0 * _radius;
 
-        if (std::abs(closest_dist - next_closest_dist) > diff_tol)
+        if (std::abs(closest_dist - next_closest_dist) < diff_tol)
           try_again = true;
 
       }
