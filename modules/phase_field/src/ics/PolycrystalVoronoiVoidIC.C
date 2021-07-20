@@ -280,28 +280,58 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
       // Use circle center for checking whether voids are at GBs
       if (try_again == false)
       {
-        Real min_rij_1, min_rij_2, rij, rij_diff_tol;
+        // Real min_rij_1, min_rij_2, rij, rij_diff_tol;
+        //
+        // min_rij_1 = _range.norm();
+        // min_rij_2 = _range.norm();
+        //
+        // rij_diff_tol = 0.1 * _radius;
+        //
+        // for (unsigned int gr = 0; gr < _grain_num; ++gr)
+        // {
+        //   rij = _mesh.minPeriodicDistance(_var.number(), _centers[vp], _centerpoints[gr]);
+        //
+        //   if (rij < min_rij_1)
+        //   {
+        //     min_rij_2 = min_rij_1;
+        //     min_rij_1 = rij;
+        //   }
+        //   else if (rij < min_rij_2)
+        //     min_rij_2 = rij;
+        // }
+        //
+        // if (std::abs(min_rij_1 - min_rij_2) > rij_diff_tol)
+        //   try_again = true;
 
-        min_rij_1 = _range.norm();
-        min_rij_2 = _range.norm();
+        // SBK concept:
+        // std::vector<Real> rij;
+        // rij.resize(_grain_num);
+        //
+        // for (unsigned int gr = 0; gr < _grain_num; ++gr)
+        // {
+        //   rij[gr] = _mesh.minPeriodicDistance(_var.number(), _centers[vp], _centerpoints[gr]);
+        // }
 
-        rij_diff_tol = 0.1 * _radius;
-
+        std::vector<PolycrystalVoronoiVoidIC::DistancePoint> diff(_grain_num);
         for (unsigned int gr = 0; gr < _grain_num; ++gr)
         {
-          rij = _mesh.minPeriodicDistance(_var.number(), _centers[vp], _centerpoints[gr]);
-
-          if (rij < min_rij_1)
-          {
-            min_rij_2 = min_rij_1;
-            min_rij_1 = rij;
-          }
-          else if (rij < min_rij_2)
-            min_rij_2 = rij;
+          diff[gr].d = _mesh.minPeriodicDistance(_var.number(), _centers[vp], _centerpoints[gr]);
+          diff[gr].gr = gr; // diff[gr].gr gives gr index
         }
 
-        if (std::abs(min_rij_1 - min_rij_2) > rij_diff_tol)
+        std::sort(diff.begin(), diff.end(), _customLess);
+        // Point closest_point = _centerpoints[diff[0].gr];
+        // Point next_closest_point = _centerpoints[diff[1].gr];
+
+        Real closest_dist = diff[0].d;
+        Real next_closest_dist = diff[1].d;
+
+        Real diff_tol;
+        diff_tol = 0.1 * _radius;
+
+        if (std::abs(closest_dist - next_closest_dist) > diff_tol)
           try_again = true;
+
       }
 
     } while (try_again == true);

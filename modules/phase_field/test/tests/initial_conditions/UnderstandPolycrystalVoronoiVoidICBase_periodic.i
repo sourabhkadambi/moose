@@ -21,8 +21,8 @@
   outvalue = 0.1
   radius = 5
   contact_angle = 70
-  numbub = 15
-  bubspac = 22
+  numbub = 30
+  bubspac = 20
   # num_tries = 100
 []
 
