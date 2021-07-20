@@ -311,6 +311,24 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
         // {
         //   rij[gr] = _mesh.minPeriodicDistance(_var.number(), _centers[vp], _centerpoints[gr]);
         // }
+// SBK: GB normal concept:
+// std::vector<PolycrystalVoronoiVoidIC::DistancePoint> diff(_grain_num);
+// for (unsigned int gr = 0; gr < _grain_num; ++gr)
+// {
+//   diff[gr].d = _mesh.minPeriodicDistance(_var.number(), rand_point, _centerpoints[gr]);
+//   diff[gr].gr = gr;
+// }
+// std::sort(diff.begin(), diff.end(), _customLess);
+// Point closest_point = _centerpoints[diff[0].gr];
+// Point next_closest_point = _centerpoints[diff[1].gr];
+// _closest_points[vp] = closest_point;
+// _next_closest_points[vp] = next_closest_point;
+// Point diff_centerpoints =
+//     _mesh.minPeriodicVector(_var.number(), closest_point, next_closest_point);
+// Point slope = normal_vector.cross(diff_centerpoints);
+// Real slope_dot = slope * slope;
+// Point unit_slope = slope / std::sqrt(slope_dot);
+// Point unit_centerline = diff_centerpoints / std::sqrt(diff_centerpoints * diff_centerpoints);
 
         std::vector<PolycrystalVoronoiVoidIC::DistancePoint> diff(_grain_num);
         for (unsigned int gr = 0; gr < _grain_num; ++gr)
@@ -320,16 +338,38 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
         }
 
         std::sort(diff.begin(), diff.end(), _customLess);
-        // Point closest_point = _centerpoints[diff[0].gr];
-        // Point next_closest_point = _centerpoints[diff[1].gr];
 
-        Real closest_dist = diff[0].d;
-        Real next_closest_dist = diff[1].d;
+        Point closest_point = _centerpoints[diff[0].gr];
+        Point next_closest_point = _centerpoints[diff[1].gr];
 
-        Real diff_tol;
-        diff_tol = 2.0 * _radius;
+        Point diff_centerpoints =
+            _mesh.minPeriodicVector(_var.number(), closest_point, next_closest_point);
 
-        if (std::abs(closest_dist - next_closest_dist) < diff_tol)
+        // Point slope = normal_vector.cross(diff_centerpoints);
+        // Real slope_dot = slope * slope;
+        // Point unit_slope = slope / std::sqrt(slope_dot);
+        // Point unit_centerline = diff_centerpoints / std::sqrt(diff_centerpoints * diff_centerpoints);
+        // Point midpoint = closest_point + (0.5 * diff_centerpoints);
+        //
+        // Real closest_dist = diff[0].d;
+        // Real next_closest_dist = diff[1].d;
+        //
+        // // std::vector<Point> project_center;
+        // // resize
+        //
+        // Point project_center = _centers[vp] + unit_centerline
+        //
+        Real diff_tol = 2.0 * _radius;
+
+        Point midpoint = closest_point + (0.5 * diff_centerpoints);
+
+        Point diff_mid_center =
+            _mesh.minPeriodicVector(_var.number(), midpoint, _centers[vp]);
+
+        Point unit_centerline = diff_centerpoints / std::sqrt(diff_centerpoints * diff_centerpoints);
+        Real normal_dist = diff_mid_center * unit_centerline;
+
+        if (std::abs(normal_dist) < diff_tol)
           try_again = true;
 
       }
