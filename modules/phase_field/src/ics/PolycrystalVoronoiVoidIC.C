@@ -222,43 +222,6 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
       for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
         rand_point(i) = _bottom_left(i) + _range(i) * _random.rand(_tid);
 
-      // // Allow the vectors to be sorted based on their distance from the
-      // // rand_point
-      // std::vector<PolycrystalVoronoiVoidIC::DistancePoint> diff(_grain_num);
-      //
-      // for (unsigned int gr = 0; gr < _grain_num; ++gr)
-      // {
-      //   diff[gr].d = _mesh.minPeriodicDistance(_var.number(), rand_point, _centerpoints[gr]);
-      //   diff[gr].gr = gr;
-      // }
-      //
-      // std::sort(diff.begin(), diff.end(), _customLess);
-      //
-      // Point closest_point = _centerpoints[diff[0].gr];
-      // Point next_closest_point = _centerpoints[diff[1].gr];
-      //
-      // // Find Slope of Line in the plane orthogonal to the diff_centerpoint
-      // // vector
-      // Point diff_centerpoints =
-      //     _mesh.minPeriodicVector(_var.number(), closest_point, next_closest_point);
-      // Point diff_rand_center = _mesh.minPeriodicVector(_var.number(), closest_point, rand_point);
-      // Point normal_vector = diff_centerpoints.cross(diff_rand_center);
-      // Point slope = normal_vector.cross(diff_centerpoints);
-      //
-      // // Midpoint position vector between two center points
-      // Point midpoint = closest_point + (0.5 * diff_centerpoints);
-      //
-      // // Solve for the scalar multiplier solution on the line
-      // Real lambda = 0;
-      // Point mid_rand_vector = _mesh.minPeriodicVector(_var.number(), midpoint, rand_point);
-      //
-      // Real slope_dot = slope * slope;
-      // mooseAssert(slope_dot > 0, "The dot product of slope with itself is zero");
-      // for (unsigned int i = 0; i < LIBMESH_DIM; ++i)
-      //   lambda += (mid_rand_vector(i) * slope(i)) / slope_dot;
-
-// ********* This is modified in value() using code from BubblesBicrystalIC Code
-      // Assigning points to vector
       _centers[vp] = rand_point; // slope * lambda + midpoint;
 
       // Checking to see if points are in the domain ONLY WORKS FOR PERIODIC
@@ -274,63 +237,9 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
           try_again = true;
       }
 
-      // Two algorithms are available for screening bubbles falling in grain
-      // interior. They produce
-      // nearly identical results.
-      // Here only one is listed. The other one is available upon request.
-
       // Use circle center for checking whether voids are at GBs
       if (try_again == false)
       {
-        // Real min_rij_1, min_rij_2, rij, rij_diff_tol;
-        //
-        // min_rij_1 = _range.norm();
-        // min_rij_2 = _range.norm();
-        //
-        // rij_diff_tol = 0.1 * _radius;
-        //
-        // for (unsigned int gr = 0; gr < _grain_num; ++gr)
-        // {
-        //   rij = _mesh.minPeriodicDistance(_var.number(), _centers[vp], _centerpoints[gr]);
-        //
-        //   if (rij < min_rij_1)
-        //   {
-        //     min_rij_2 = min_rij_1;
-        //     min_rij_1 = rij;
-        //   }
-        //   else if (rij < min_rij_2)
-        //     min_rij_2 = rij;
-        // }
-        //
-        // if (std::abs(min_rij_1 - min_rij_2) > rij_diff_tol)
-        //   try_again = true;
-
-        // SBK concept:
-        // std::vector<Real> rij;
-        // rij.resize(_grain_num);
-        //
-        // for (unsigned int gr = 0; gr < _grain_num; ++gr)
-        // {
-        //   rij[gr] = _mesh.minPeriodicDistance(_var.number(), _centers[vp], _centerpoints[gr]);
-        // }
-// SBK: GB normal concept:
-// std::vector<PolycrystalVoronoiVoidIC::DistancePoint> diff(_grain_num);
-// for (unsigned int gr = 0; gr < _grain_num; ++gr)
-// {
-//   diff[gr].d = _mesh.minPeriodicDistance(_var.number(), rand_point, _centerpoints[gr]);
-//   diff[gr].gr = gr;
-// }
-// std::sort(diff.begin(), diff.end(), _customLess);
-// Point closest_point = _centerpoints[diff[0].gr];
-// Point next_closest_point = _centerpoints[diff[1].gr];
-// _closest_points[vp] = closest_point;
-// _next_closest_points[vp] = next_closest_point;
-// Point diff_centerpoints =
-//     _mesh.minPeriodicVector(_var.number(), closest_point, next_closest_point);
-// Point slope = normal_vector.cross(diff_centerpoints);
-// Real slope_dot = slope * slope;
-// Point unit_slope = slope / std::sqrt(slope_dot);
-// Point unit_centerline = diff_centerpoints / std::sqrt(diff_centerpoints * diff_centerpoints);
 
         Real diff_tol = _zone_scale * _radius;
 
@@ -343,44 +252,16 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
 
         std::sort(diff.begin(), diff.end(), _customLess);
 
-        // Point closest_point = _centerpoints[diff[0].gr];
-        //
-        // for (unsigned int gr0 = 0; gr0 < _grain_num; ++gr0)
-        // {
-          // Point closest_point = _centerpoints[diff[gr0].gr];
           Point closest_point = _centerpoints[diff[0].gr];
-        //
-        // for (unsigned int gr = 0; gr < _grain_num; ++gr)
-        // {
-        // if (gr != gr0)
-        // {
+
         for (unsigned int gr = 1; gr < _grain_num; ++gr)
         // for (unsigned int gr = 1; gr < 4; ++gr)
         {
-          // if (try_again == true)
-          //   break;
-
           Point next_closest_point = _centerpoints[diff[gr].gr];
           // Point next_closest_point = _centerpoints[diff[1].gr];
 
           Point diff_centerpoints =
               _mesh.minPeriodicVector(_var.number(), closest_point, next_closest_point);
-
-        // Point slope = normal_vector.cross(diff_centerpoints);
-        // Real slope_dot = slope * slope;
-        // Point unit_slope = slope / std::sqrt(slope_dot);
-        // Point unit_centerline = diff_centerpoints / std::sqrt(diff_centerpoints * diff_centerpoints);
-        // Point midpoint = closest_point + (0.5 * diff_centerpoints);
-        //
-        // Real closest_dist = diff[0].d;
-        // Real next_closest_dist = diff[1].d;
-        //
-        // // std::vector<Point> project_center;
-        // // resize
-        //
-        // Point project_center = _centers[vp] + unit_centerline
-        //
-
 
           Point midpoint = closest_point + (0.5 * diff_centerpoints);
 
@@ -396,9 +277,7 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
             break;
           }
         }
-        // }
-        // }
-        // }
+
       }
 
     } while (try_again == true);
@@ -409,30 +288,6 @@ PolycrystalVoronoiVoidIC::computeCircleCenters()
 Real
 PolycrystalVoronoiVoidIC::value(const Point & p)
 {
-// // From BubblesBicrystalIC
-//   Real rcurv = _radius / std::sin(_theta * libMesh::pi / 180.0); // add radius and inherit from SmoothCircleBaseIC
-//   Real rdisp = rcurv * std::cos(_theta * libMesh::pi / 180.0);
-//   // Real dist_p_center = _mesh.minPeriodicDistance(_var.number(), p, _centers[vp]);
-//   // Allow the vectors to be sorted based on their distance from the
-//   // rand_point
-//   std::vector<PolycrystalVoronoiVoidIC::DistancePoint> diff(_grain_num);
-//
-//   for (unsigned int gr = 0; gr < _grain_num; ++gr)
-//   {
-//     diff[gr].d = _mesh.minPeriodicDistance(_var.number(), p, _centerpoints[gr]);
-//     diff[gr].gr = gr;
-//   }
-//
-//   std::sort(diff.begin(), diff.end(), _customLess);
-//
-//   Point closest_point = _centerpoints[diff[0].gr];
-//   Point next_closest_point = _centerpoints[diff[1].gr];
-//   Point grcenters = _mesh.minPeriodicVector(_var.number(), closest_point, next_closest_point);
-//   Point unit_grcenters = grcenters / std::sqrt(grcenters * grcenters);
-//
-//   Real dist_p_closest = _mesh.minPeriodicDistance(_var.number(), p, closest_point);
-//   Real dist_p_nextclosest = _mesh.minPeriodicDistance(_var.number(), p, next_closest_point);
-
 // From PolycrystalVoronoiVoidIC
   Real value = 0.0;
 
@@ -441,13 +296,6 @@ PolycrystalVoronoiVoidIC::value(const Point & p)
 
   for (unsigned int vp = 0; vp < _numbub && void_value != _invalue; ++vp) // SBK mod
   {
-
-// ******* From BubblesBicrystalIC
-    // if (dist_p_closest < dist_p_nextclosest)
-    //    _centers[vp] = _centers[vp] + rdisp * unit_grcenters; // slope * lambda + midpoint + rdisp;
-    // if (dist_p_closest > dist_p_nextclosest)
-    //    _centers[vp] = _centers[vp] - rdisp * unit_grcenters; // slope * lambda + midpoint - rdisp;
-// **************************
     val2 = computeCircleValue(p, _centers[vp], _radii[vp]);
     if ((val2 > void_value && _invalue > _outvalue) || (val2 < void_value && _outvalue > _invalue))
       void_value = val2;
