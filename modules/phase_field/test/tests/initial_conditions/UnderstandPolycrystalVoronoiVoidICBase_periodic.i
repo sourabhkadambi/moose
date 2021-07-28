@@ -20,10 +20,11 @@
   invalue = 1
   outvalue = 0.1
   radius = 15
-  contact_angle = 70
-  numbub = 10
+  contact_angle = 90
+  numbub = 7
   bubspac = 20
-  # num_tries = 100
+  numtries = 1e4
+  # numtries = 100
 []
 
 [Variables]
