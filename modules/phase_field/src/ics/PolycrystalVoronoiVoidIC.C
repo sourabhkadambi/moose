@@ -414,21 +414,21 @@ PolycrystalVoronoiVoidIC::computeCircleValue(const Point & p, unsigned int & vp_
 
       if (dist_p_closest < dist_p_next_closest)
       {
-        if (dist_p_pushed <= l_radius) // Inside circle
+        if (dist_p_pushed <= l_radius - _int_width / 2.0) // Inside circle
           value = _invalue;
-        else if (dist_p_pushed < l_radius + _int_width) // Smooth interface
+        else if (dist_p_pushed < l_radius + _int_width / 2.0) // Smooth interface
         {
-          Real int_pos = (dist_p_pushed - l_radius) / _int_width;
+          Real int_pos = (dist_p_pushed - l_radius + _int_width / 2.0) / _int_width;
           value = _outvalue + (_invalue - _outvalue) * (1.0 + std::cos(int_pos * libMesh::pi)) / 2.0;
         }
       }
       else if (dist_p_closest > dist_p_next_closest)
       {
-        if (dist_p_pulled <= l_radius) // Inside circle
+        if (dist_p_pulled <= l_radius - _int_width / 2.0) // Inside circle
           value = _invalue;
-        else if (dist_p_pulled < l_radius + _int_width) // Smooth interface
+        else if (dist_p_pulled < l_radius + _int_width / 2.0) // Smooth interface
         {
-          Real int_pos = (dist_p_pulled - l_radius) / _int_width;
+          Real int_pos = (dist_p_pulled - l_radius + _int_width / 2.0) / _int_width;
           value = _outvalue + (_invalue - _outvalue) * (1.0 + std::cos(int_pos * libMesh::pi)) / 2.0;
         }
 
@@ -440,12 +440,12 @@ PolycrystalVoronoiVoidIC::computeCircleValue(const Point & p, unsigned int & vp_
     {
       if (dist_p_closest < dist_p_next_closest)
       {
-        return (_invalue - _outvalue) * 0.5 * (std::tanh(2.0 * (l_radius + _int_width / 2.0 - dist_p_pushed) / _int_width) + 1.0) +
+        return (_invalue - _outvalue) * 0.5 * (std::tanh(2.0 * (l_radius - dist_p_pushed) / _int_width) + 1.0) +
               _outvalue;
       }
       else if (dist_p_closest > dist_p_next_closest)
       {
-        return (_invalue - _outvalue) * 0.5 * (std::tanh(2.0 * (l_radius + _int_width / 2.0 - dist_p_pulled) / _int_width) + 1.0) +
+        return (_invalue - _outvalue) * 0.5 * (std::tanh(2.0 * (l_radius - dist_p_pulled) / _int_width) + 1.0) +
                 _outvalue;
       }
     }
@@ -490,9 +490,9 @@ PolycrystalVoronoiVoidIC::computeCircleGradient(const Point & p, unsigned int & 
     {
       if (dist_p_closest < dist_p_next_closest)
       {
-        if (dist_p_pushed < l_radius + _int_width && dist_p_pushed >= l_radius)
+        if (dist_p_pushed < l_radius  + _int_width / 2.0 && dist_p_pushed >= l_radius - _int_width / 2.0)
         {
-          const Real int_pos = (dist_p_pushed - l_radius) / _int_width;
+          const Real int_pos = (dist_p_pushed - l_radius + _int_width / 2.0) / _int_width;
           const Real Dint_posDr = 1.0 / _int_width;
           DvalueDr = Dint_posDr * (_invalue - _outvalue) *
                     (-std::sin(int_pos * libMesh::pi) * libMesh::pi) / 2.0;
@@ -500,9 +500,9 @@ PolycrystalVoronoiVoidIC::computeCircleGradient(const Point & p, unsigned int & 
       }
       else if (dist_p_closest > dist_p_next_closest)
       {
-        if (dist_p_pulled < l_radius + _int_width && dist_p_pulled >= l_radius)
+        if (dist_p_pulled < l_radius + _int_width / 2.0 && dist_p_pulled >= l_radius - _int_width / 2.0)
         {
-          const Real int_pos = (dist_p_pulled - l_radius) / _int_width;
+          const Real int_pos = (dist_p_pulled - l_radius + _int_width / 2.0) / _int_width;
           const Real Dint_posDr = 1.0 / _int_width;
           DvalueDr = Dint_posDr * (_invalue - _outvalue) *
                     (-std::sin(int_pos * libMesh::pi) * libMesh::pi) / 2.0;
@@ -517,12 +517,12 @@ PolycrystalVoronoiVoidIC::computeCircleGradient(const Point & p, unsigned int & 
       if (dist_p_closest < dist_p_next_closest)
       {
         DvalueDr = -(_invalue - _outvalue) * 0.5 / _int_width * libMesh::pi *
-                  (1.0 - Utility::pow<2>(std::tanh(4.0 * (l_radius + _int_width / 2.0 - dist_p_pushed) / _int_width)));
+                  (1.0 - Utility::pow<2>(std::tanh(4.0 * (l_radius - dist_p_pushed) / _int_width)));
       }
       if (dist_p_closest > dist_p_next_closest)
       {
         DvalueDr = -(_invalue - _outvalue) * 0.5 / _int_width * libMesh::pi *
-                  (1.0 - Utility::pow<2>(std::tanh(4.0 * (l_radius + _int_width / 2.0 - dist_p_pulled) / _int_width)));
+                  (1.0 - Utility::pow<2>(std::tanh(4.0 * (l_radius - dist_p_pulled) / _int_width)));
       }
       return _mesh.minPeriodicVector(_var.number(), l_center, l_p) * (DvalueDr / dist_p_pulled);
     }
