@@ -55,7 +55,7 @@ PolycrystalVoronoiVoidIC::actionParameters()
   params.addParam<MooseEnum>("radius_variation_type",
                              rand_options,
                              "Type of distribution that random circle radii will follow");
-  params.addParam<Real>("contact_angle", 0.0, "Contact angle of the phase with grain boundary (in degrees)");
+  params.addParam<Real>("contact_angle", 90.0, "Contact angle of the phase with grain boundary (in degrees)");
   params.addRequiredParam<unsigned int>("op_num", "Number of order parameters");
   return params;
 }
@@ -254,10 +254,13 @@ PolycrystalVoronoiVoidIC::computeCircleCenters() // computePhaseCenters
       Point unit_slope = slope / std::sqrt(slope_dot);
       Point unit_centerline = diff_centerpoints / std::sqrt(diff_centerpoints * diff_centerpoints);
 
-      Real rdisp = _radii[vp] * std::cos(_theta * libMesh::pi / 180.0);
+      // Real rdisp = _radii[vp] * std::cos(_theta * libMesh::pi / 180.0);
 
-      _pushed_centers[vp] = _centers[vp] + rdisp * unit_centerline;
-      _pulled_centers[vp] = _centers[vp] - rdisp * unit_centerline;
+      // _pushed_centers[vp] = _centers[vp] + rdisp * unit_centerline;
+      // _pulled_centers[vp] = _centers[vp] - rdisp * unit_centerline;
+
+      _pushed_centers[vp] = _centers[vp] + _radii[vp] * unit_centerline;
+      _pulled_centers[vp] = _centers[vp] - _radii[vp] * unit_centerline;
 
       // Checking to see if points are in the domain ONLY WORKS FOR PERIODIC
       for (unsigned int i = 0; i < LIBMESH_DIM; i++)
