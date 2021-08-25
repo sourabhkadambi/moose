@@ -92,10 +92,12 @@
 []
 
 [Executioner]
-  type = Steady
+  type = Transient
+  num_steps = 1
 []
 
 [Outputs]
+  exodus = true
   csv = true
   execute_on = INITIAL
 []
