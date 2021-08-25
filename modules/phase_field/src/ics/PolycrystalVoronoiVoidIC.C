@@ -254,16 +254,16 @@ PolycrystalVoronoiVoidIC::computeCircleCenters() // computePhaseCenters
       Point unit_slope = slope / std::sqrt(slope_dot);
       Point unit_centerline = diff_centerpoints / std::sqrt(diff_centerpoints * diff_centerpoints);
 
-      // Real rdisp = _radii[vp] * std::cos(_theta * libMesh::pi / 180.0);
+      Real rdisp = _radii[vp] * std::cos(_theta * libMesh::pi / 180.0);
 
-      // _pushed_centers[vp] = _centers[vp] + rdisp * unit_centerline;
-      // _pulled_centers[vp] = _centers[vp] - rdisp * unit_centerline;
+      _pushed_centers[vp] = _centers[vp] + rdisp * unit_centerline;
+      _pulled_centers[vp] = _centers[vp] - rdisp * unit_centerline;
 
       // _pushed_centers[vp] = _centers[vp] + _radii[vp] * unit_centerline;
       // _pulled_centers[vp] = _centers[vp] - _radii[vp] * unit_centerline;
 
-      _pushed_centers[vp] = _centers[vp] + 0.0 * unit_centerline;
-      _pulled_centers[vp] = _centers[vp] - 0.0 * unit_centerline;
+      // _pushed_centers[vp] = _centers[vp] + 0.0 * unit_centerline;
+      // _pulled_centers[vp] = _centers[vp] - 0.0 * unit_centerline;
 
       // Checking to see if points are in the domain ONLY WORKS FOR PERIODIC
       for (unsigned int i = 0; i < LIBMESH_DIM; i++)
