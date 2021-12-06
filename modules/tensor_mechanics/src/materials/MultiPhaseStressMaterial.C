@@ -27,7 +27,7 @@ MultiPhaseStressMaterial::validParams()
 }
 
 MultiPhaseStressMaterial::MultiPhaseStressMaterial(const InputParameters & parameters)
-  : Material(parameters),
+  : DerivativeMaterialInterface<Material>(parameters),
     _h_list(getParam<std::vector<MaterialPropertyName>>("h")),
     _n_phase(_h_list.size()),
     _h_eta(_n_phase),
@@ -36,7 +36,8 @@ MultiPhaseStressMaterial::MultiPhaseStressMaterial(const InputParameters & param
     _dphase_stress_dstrain(_n_phase),
     _base_name(isParamValid("base_name") ? getParam<std::string>("base_name") + "_" : ""),
     _stress(declareProperty<RankTwoTensor>(_base_name + "stress")),
-    _dstress_dstrain(declareProperty<RankFourTensor>(_base_name + "Jacobian_mult"))
+    _dstress_dstrain(declareProperty<RankFourTensor>(_base_name + "Jacobian_mult")),
+    _global_extra_stress(getDefaultMaterialProperty<RankTwoTensor>("extra_stress"))
 {
   // verify parameter length
   if (_n_phase != _phase_base.size())
@@ -58,6 +59,9 @@ MultiPhaseStressMaterial::computeQpProperties()
 {
   _stress[_qp].zero();
   _dstress_dstrain[_qp].zero();
+
+  // Add in global extra stress
+  _stress[_qp] += _global_extra_stress[_qp];
 
   for (unsigned int i = 0; i < _n_phase; ++i)
   {

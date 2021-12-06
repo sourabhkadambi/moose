@@ -10,6 +10,7 @@
 #pragma once
 
 #include "Material.h"
+#include "DerivativeMaterialInterface.h"
 #include "RankTwoTensorForward.h"
 #include "RankFourTensorForward.h"
 
@@ -17,7 +18,7 @@
  * Construct a global strain from the phase strains in a manner that is consistent
  * with the construction of the global elastic energy by DerivativeMultiPhaseMaterial.
  */
-class MultiPhaseStressMaterial : public Material
+class MultiPhaseStressMaterial : public DerivativeMaterialInterface<Material>
 {
 public:
   static InputParameters validParams();
@@ -49,4 +50,7 @@ protected:
   /// The stress tensor
   MaterialProperty<RankTwoTensor> & _stress;
   MaterialProperty<RankFourTensor> & _dstress_dstrain;
+
+  /// Global extra stress tensor
+  const MaterialProperty<RankTwoTensor> & _global_extra_stress;
 };
