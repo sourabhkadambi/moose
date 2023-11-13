@@ -1,0 +1,22 @@
+# This CITATION.cff file was generated with cffinit.
+# Visit https://bit.ly/cffinit to generate yours today!
+
+cff-version: 1.2.0
+title: MOOSE_U10Mo_homogenization
+message: >-
+  If you use this software, please cite it using the
+  metadata from this file.
+type: software
+authors:
+  - given-names: Sourabh Bhagwan
+    family-names: Kadambi
+    email: sourabhbhagwan.kadambi@inl.gov
+    affiliation: Idaho National Laboratory
+    orcid: 'https://orcid.org/0000-0001-6085-1817'
+repository-code: >-
+  https://github.com/sourabhkadambi/moose/tree/U10Mo_effective_elastic_constants/modules/combined/U10Mo_homogenization
+abstract: >-
+  MOOSE code and input files to evaluate effective elastic
+  constants of polycrystalline U10Mo with various porosity
+  distributions.
+commit: e09adeed73fa5a3e67006a71ab16215a697480e6
