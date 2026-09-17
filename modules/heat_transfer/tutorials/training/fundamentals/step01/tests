@@ -1,0 +1,15 @@
+[Tests]
+  [reference_solution]
+    type = CSVDiff
+    input = step01_solution.i
+    csvdiff = 'step01_solution_out.csv'
+    requirement = 'The boundary-condition training solution shall reproduce the expected linear temperature profile.'
+  []
+
+  [alternative_solution]
+    type = CSVDiff
+    input = step01_solution_function.i
+    csvdiff = 'step01_solution_function_out.csv'
+    requirement = 'The boundary-condition training exercise shall demonstrate that an alternative implementation reproduces the expected temperature profile.'
+  []
+[]
