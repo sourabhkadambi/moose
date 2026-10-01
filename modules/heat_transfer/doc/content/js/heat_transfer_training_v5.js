@@ -21,6 +21,7 @@
     initializeCollapsibleSections();
     initializeSequences();
     initializeNumericChecks();
+    initializePlaceholderChecks();
     initializeCSVChecks();
     initializeProgressWidgets();
   }
@@ -517,6 +518,96 @@
 
         if (localStorage.getItem(completionKey(checkId)) !== null) {
           showCompleted("Previously completed.", false);
+        }
+      });
+  }
+
+  // Shared default unlock code for placeholder checks. Must match
+  // PLACEHOLDER_UNLOCK_CODE in python/MooseDocs/extensions/training.py.
+  // This is a navigation convenience only, not a security mechanism or a
+  // validated physics check.
+  const PLACEHOLDER_UNLOCK_CODE = "MOOSE-DEV-UNLOCK";
+
+  function initializePlaceholderChecks() {
+    document
+      .querySelectorAll(".moose-training-placeholder-check")
+      .forEach(function (widget) {
+        const input = widget.querySelector(
+          ".moose-training-placeholder-answer"
+        );
+        const button = widget.querySelector(
+          ".moose-training-placeholder-submit"
+        );
+        const feedback = widget.querySelector(
+          ".moose-training-placeholder-feedback"
+        );
+        const reveal = widget.querySelector(
+          ".moose-training-placeholder-reveal"
+        );
+        const expectedCode = stripWrapperQuotes(
+          widget.dataset.code || PLACEHOLDER_UNLOCK_CODE
+        );
+        const checkId = widget.dataset.checkId;
+
+        if (!input || !button || !feedback) {
+          console.error(
+            "A placeholder training widget could not be initialized."
+          );
+          return;
+        }
+
+        function showCompleted(message, persist) {
+          feedback.textContent = message;
+          feedback.style.color = "#2e7d32";
+          if (reveal) {
+            reveal.style.display = "inline-block";
+          }
+          if (persist) {
+            markCompleted(checkId);
+          }
+        }
+
+        function showFailure(message) {
+          feedback.textContent = message;
+          feedback.style.color = "#c62828";
+          if (reveal) {
+            reveal.style.display = "none";
+          }
+          clearCompletion(checkId);
+        }
+
+        function checkCode() {
+          const entered = input.value.trim();
+
+          if (entered === "") {
+            showFailure("Enter the development unlock code.");
+            return;
+          }
+
+          if (entered.toUpperCase() === expectedCode.toUpperCase()) {
+            showCompleted(
+              "Unlock code accepted. This substep has been marked " +
+                "complete for navigation purposes only \u2014 no physics " +
+                "answer has been validated here.",
+              true
+            );
+          } else {
+            showFailure("That code was not recognized.");
+          }
+        }
+
+        button.addEventListener("click", checkCode);
+        input.addEventListener("keydown", function (event) {
+          if (event.key === "Enter") {
+            checkCode();
+          }
+        });
+
+        if (localStorage.getItem(completionKey(checkId)) !== null) {
+          showCompleted(
+            "Previously completed (placeholder unlock).",
+            false
+          );
         }
       });
   }

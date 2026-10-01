@@ -11,12 +11,12 @@ lock any page.
 These exercises introduce the principal components of a MOOSE heat-transfer
 input and progressively add physical and numerical complexity.
 
-!training progress id=heat-transfer-common title='Common foundation progress' items='heat-transfer-step01-complete heat-transfer-step02-output heat-transfer-step03-output heat-transfer-step04-output heat-transfer-step05-output heat-transfer-step06-output'
+!training progress id=heat-transfer-common title='Common foundation progress' items='heat-transfer-step01-complete heat-transfer-step02-complete heat-transfer-step03-output heat-transfer-step04-output heat-transfer-step05-output heat-transfer-step06-output'
 
 | Exercise | Primary topic | Suggested prerequisite | Status |
 | - | - | - | - |
 | [Step 1: Steady One-Dimensional Conduction](tutorials/training/fundamentals/step01.md) | Conduction, fixed-temperature boundaries, postprocessors, and CSV validation | None | Available |
-| [Step 2: Prescribed Heat Flux and Energy Balance](tutorials/training/fundamentals/step02.md) | Flux boundary conditions and heat balance | Step 1 | Planned |
+| [Step 2: Prescribed Heat Flux and Energy Balance](tutorials/training/fundamentals/step02.md) | Flux boundary conditions and heat balance | Step 1 | Available (draft) |
 | [Step 3: Volumetric Heat Generation](tutorials/training/fundamentals/step03.md) | Internal heat sources and peak temperature | Step 1 | Planned |
 | [Step 4: Transient Heat Conduction](tutorials/training/fundamentals/step04.md) | Initial conditions, time derivatives, and time integration | Step 1 | Planned |
 | [Step 5: Convection and Radiation](tutorials/training/fundamentals/step05.md) | Convective and radiative surface conditions | Steps 1 and 4 | Planned |
@@ -59,3 +59,9 @@ Passing an exercise's final checker records that exercise in browser
 `localStorage`. The percentages above are therefore browser-specific. A learner
 may open any exercise directly, and completing it updates the appropriate track
 without requiring earlier exercises to be marked complete.
+
+An exercise marked **Available (draft)** is fully interactive, but its expected
+answers were derived analytically rather than confirmed against an actual
+MOOSE run at the time it was added. See that exercise's hints-and-solutions
+page for the specific derivation and a note on what to check if a real run
+disagrees with it.

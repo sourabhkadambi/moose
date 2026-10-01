@@ -19,6 +19,22 @@ TrainingCheck = tokens.newToken(
     reveal="",
 )
 
+# Shared default unlock code for placeholder checks. This is a navigation
+# convenience ONLY, not a security mechanism or a validated physics check.
+# It is used for substeps whose real gold value depends on a MOOSE solve
+# that has not been run and verified yet. Search the codebase for
+# "PLACEHOLDER_UNLOCK_CODE" before removing a placeholder check, to confirm
+# a real check has been substituted in its place.
+PLACEHOLDER_UNLOCK_CODE = "MOOSE-DEV-UNLOCK"
+
+TrainingPlaceholderCheck = tokens.newToken(
+    "TrainingPlaceholderCheck",
+    check_id="",
+    question="",
+    code="",
+    reveal="",
+)
+
 TrainingCSVCheck = tokens.newToken(
     "TrainingCSVCheck",
     check_id="",
@@ -81,12 +97,14 @@ class TrainingExtension(command.CommandExtension):
         self.requires(command)
 
         self.addCommand(reader, TrainingCheckCommand())
+        self.addCommand(reader, TrainingPlaceholderCheckCommand())
         self.addCommand(reader, TrainingCSVCheckCommand())
         self.addCommand(reader, TrainingProgressCommand())
         self.addCommand(reader, TrainingSequenceCommand())
         self.addCommand(reader, TrainingSubstepCommand())
 
         renderer.add("TrainingCheck", RenderTrainingCheck())
+        renderer.add("TrainingPlaceholderCheck", RenderTrainingPlaceholderCheck())
         renderer.add("TrainingCSVCheck", RenderTrainingCSVCheck())
         renderer.add("TrainingProgress", RenderTrainingProgress())
         renderer.add("TrainingSequence", RenderTrainingSequence())
@@ -135,6 +153,58 @@ class TrainingCheckCommand(command.CommandComponent):
             question=_setting_text(settings["question"]),
             answer=float(_setting_text(settings["answer"])),
             tolerance=float(_setting_text(settings["tolerance"])),
+            reveal=_setting_text(settings["reveal"]) or "",
+        )
+        return parent
+
+
+class TrainingPlaceholderCheckCommand(command.CommandComponent):
+    """A navigation-only placeholder check.
+
+    This accepts a shared unlock code instead of a validated numerical or
+    CSV answer, so a guided sequence can be exercised end-to-end before the
+    real gold value (which requires an actual MOOSE solve) is available.
+    It intentionally looks different from the real check widgets so it is
+    never mistaken for a validated physics check.
+    """
+
+    COMMAND = "training"
+    SUBCOMMAND = "placeholder-check"
+
+    @staticmethod
+    def defaultSettings():
+        settings = command.CommandComponent.defaultSettings()
+        settings["id"] = (None, "Unique identifier used to save completion.")
+        settings["question"] = (
+            "This check is not yet implemented. Enter the development "
+            "unlock code to continue.",
+            "Prompt displayed above the code field.",
+        )
+        settings["code"] = (
+            PLACEHOLDER_UNLOCK_CODE,
+            "Shared unlock code accepted by this placeholder.",
+        )
+        settings["reveal"] = (
+            "",
+            "Page revealed after the code is accepted.",
+        )
+        return settings
+
+    def createToken(self, parent, info, page, settings):
+        required = ("id",)
+        missing = [name for name in required if settings[name] is None]
+        if missing:
+            raise common.exceptions.MooseDocsException(
+                "Missing required training-placeholder-check setting(s): {}".format(
+                    ", ".join(missing)
+                )
+            )
+
+        TrainingPlaceholderCheck(
+            parent,
+            check_id=_setting_text(settings["id"]),
+            question=_setting_text(settings["question"]),
+            code=_setting_text(settings["code"]),
             reveal=_setting_text(settings["reveal"]) or "",
         )
         return parent
@@ -456,6 +526,73 @@ class RenderTrainingCheck(components.RenderComponent):
             )
             reveal.addClass("btn")
             reveal.addClass("moose-training-reveal")
+
+        return parent
+
+
+class RenderTrainingPlaceholderCheck(components.RenderComponent):
+
+    def createHTML(self, parent, token, page):
+        wrapper = html.Tag(
+            parent,
+            "div",
+            **{
+                "data-check-id": token["check_id"],
+                "data-code": token["code"],
+            }
+        )
+        wrapper.addClass("moose-training-placeholder-check")
+        wrapper.addClass("card-panel")
+        wrapper.style = "border-left: 4px solid #ef6c00;"
+
+        banner = html.Tag(
+            wrapper,
+            "p",
+            string=(
+                "\u26a0 Placeholder check \u2014 accepts a shared "
+                "development unlock code only. This is not a validated "
+                "physics check."
+            ),
+        )
+        banner.addClass("moose-training-placeholder-banner")
+        banner.style = "color:#ef6c00; font-weight:600; margin-top:0;"
+
+        html.Tag(wrapper, "p", string=token["question"])
+
+        answer = html.Tag(
+            wrapper,
+            "input",
+            type="text",
+            **{"aria-label": token["question"]},
+        )
+        answer.addClass("moose-training-placeholder-answer")
+
+        button = html.Tag(
+            wrapper,
+            "button",
+            type="button",
+            string="Check code",
+        )
+        button.addClass("btn")
+        button.addClass("moose-training-placeholder-submit")
+
+        feedback = html.Tag(
+            wrapper,
+            "p",
+            **{"aria-live": "polite"},
+        )
+        feedback.addClass("moose-training-placeholder-feedback")
+
+        if token["reveal"]:
+            reveal = html.Tag(
+                wrapper,
+                "a",
+                href=token["reveal"],
+                string="Open hints and solution",
+                style="display:none;",
+            )
+            reveal.addClass("btn")
+            reveal.addClass("moose-training-placeholder-reveal")
 
         return parent
 
