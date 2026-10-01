@@ -1,6 +1,16 @@
 # G2: Mesh and Element-Order Convergence
 
-!alert note title=Status
-This exercise is planned and has not yet been populated.
+[Return to the training roadmap](tutorials/training/fundamentals/index.md).
 
-[Return to the training roadmap](tutorials/training/fundamentals/index.md)
+## Status
+
+This graduate exercise is planned. It will compare mesh sizes and element
+orders and calculate the observed order of accuracy.
+
+## Planned learning outcomes
+
+- design a mesh-refinement study;
+- compute convergence rates; and
+- recognize asymptotic and pre-asymptotic behavior.
+
+!content pagination previous=tutorials/training/fundamentals/g01_analytic_transient.md next=tutorials/training/fundamentals/g03_mms.md

@@ -8,7 +8,7 @@ This page includes various demonstrations intended to introduce the basics of [!
 
 The [!ac](MOOSE) development team at [!ac](INL) occasionally hosts live training. Registration is
 typically open for all who wish to attend, although space is usually limited. The upcoming trainings can
-be found on [this page](training/index.md).
+be found on [this page](tutorials/training/index.md).
 
 
 Below is a recording of a MOOSE training webinar given in Summer 2020, as well as links to the training presentation and

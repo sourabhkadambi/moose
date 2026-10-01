@@ -1,6 +1,16 @@
 # Step 5: Convection and Radiation
 
-!alert note title=Status
-This exercise is planned and has not yet been populated.
+[Return to the training roadmap](tutorials/training/fundamentals/index.md).
 
-[Return to the training roadmap](tutorials/training/fundamentals/index.md)
+## Status
+
+This exercise is planned. It will introduce convective and radiative exchange
+with an environment and examine their nonlinear temperature dependence.
+
+## Planned learning outcomes
+
+- apply convective and radiative surface conditions;
+- evaluate surface heat losses; and
+- compare convection-dominated and radiation-dominated regimes.
+
+!content pagination previous=tutorials/training/fundamentals/step04.md next=tutorials/training/fundamentals/step06.md

@@ -4,15 +4,10 @@ import json
 import os
 
 import MooseDocs
-
-from .. import common
-from ..base import components, renderers
-from ..tree import tokens, html
-from . import command
-
-
-def make_extension(**kwargs):
-    return TrainingExtension(**kwargs)
+from MooseDocs import common
+from MooseDocs.base import components, renderers
+from MooseDocs.extensions import command
+from MooseDocs.tree import html, tokens
 
 
 TrainingCheck = tokens.newToken(
@@ -24,7 +19,6 @@ TrainingCheck = tokens.newToken(
     reveal="",
 )
 
-
 TrainingCSVCheck = tokens.newToken(
     "TrainingCSVCheck",
     check_id="",
@@ -34,7 +28,51 @@ TrainingCSVCheck = tokens.newToken(
     relative_tolerance=0.0,
     reveal="",
     next_page="",
+    next_label="Continue to the next activity",
 )
+
+TrainingProgress = tokens.newToken(
+    "TrainingProgress",
+    progress_id="",
+    title="",
+    items_json="",
+)
+
+TrainingSequence = tokens.newToken(
+    "TrainingSequence",
+    sequence_id="",
+    title="",
+    completion_id="",
+    next_page="",
+    next_label="Continue to the next exercise",
+    legacy_first="",
+)
+
+TrainingSubstep = tokens.newToken(
+    "TrainingSubstep",
+    substep_id="",
+    title="",
+    requirements_json="",
+)
+
+
+def _setting_text(value):
+    """Return a command setting without parser-preserved wrapper quotes."""
+    if value is None:
+        return None
+
+    text = str(value).strip()
+    if (
+        len(text) >= 2
+        and text[0] == text[-1]
+        and text[0] in ("'", '"')
+    ):
+        return text[1:-1]
+    return text
+
+
+def make_extension(**kwargs):
+    return TrainingExtension(**kwargs)
 
 
 class TrainingExtension(command.CommandExtension):
@@ -44,68 +82,46 @@ class TrainingExtension(command.CommandExtension):
 
         self.addCommand(reader, TrainingCheckCommand())
         self.addCommand(reader, TrainingCSVCheckCommand())
+        self.addCommand(reader, TrainingProgressCommand())
+        self.addCommand(reader, TrainingSequenceCommand())
+        self.addCommand(reader, TrainingSubstepCommand())
 
         renderer.add("TrainingCheck", RenderTrainingCheck())
         renderer.add("TrainingCSVCheck", RenderTrainingCSVCheck())
+        renderer.add("TrainingProgress", RenderTrainingProgress())
+        renderer.add("TrainingSequence", RenderTrainingSequence())
+        renderer.add("TrainingSubstep", RenderTrainingSubstep())
 
-    def postTokenize(self, page, ast):
-        renderer = self.translator.renderer
-
-        has_training = (
-            common.has_tokens(ast, "TrainingCheck")
-            or common.has_tokens(ast, "TrainingCSVCheck")
-        )
-
-        if has_training and isinstance(
-            renderer, renderers.HTMLRenderer
-        ):
+        if isinstance(renderer, renderers.MaterializeRenderer):
             renderer.addJavaScript(
-                "heat-transfer-training",
-                "js/heat_transfer_training.js",
-                page,
+                "heat-transfer-training-v5",
+                "js/heat_transfer_training_v5.js",
             )
 
 
 class TrainingCheckCommand(command.CommandComponent):
-
     COMMAND = "training"
     SUBCOMMAND = "check"
 
     @staticmethod
     def defaultSettings():
         settings = command.CommandComponent.defaultSettings()
-
-        settings["id"] = (
-            None,
-            "Unique identifier used to save completion status.",
-        )
+        settings["id"] = (None, "Unique identifier used to save completion.")
         settings["question"] = (
-            "Enter the midpoint temperature T(x=0.05).",
-            "Question displayed to the trainee.",
+            "Enter your answer.",
+            "Prompt displayed above the answer field.",
         )
-        settings["answer"] = (
-            None,
-            "Expected numerical answer.",
-        )
-        settings["tolerance"] = (
-            1e-6,
-            "Absolute acceptance tolerance.",
-        )
+        settings["answer"] = (None, "Expected numerical answer.")
+        settings["tolerance"] = (0.0, "Absolute numerical tolerance.")
         settings["reveal"] = (
-            None,
-            "Page revealed after the correct answer.",
+            "",
+            "Page revealed after the answer passes.",
         )
-
         return settings
 
     def createToken(self, parent, info, page, settings):
-        required = ("id", "answer", "reveal")
-        missing = [
-            name
-            for name in required
-            if settings[name] is None
-        ]
-
+        required = ("id", "answer")
+        missing = [name for name in required if settings[name] is None]
         if missing:
             raise common.exceptions.MooseDocsException(
                 "Missing required training-check setting(s): {}".format(
@@ -115,25 +131,283 @@ class TrainingCheckCommand(command.CommandComponent):
 
         TrainingCheck(
             parent,
-            check_id=settings["id"],
-            question=settings["question"],
-            answer=float(settings["answer"]),
-            tolerance=float(settings["tolerance"]),
-            reveal=settings["reveal"],
+            check_id=_setting_text(settings["id"]),
+            question=_setting_text(settings["question"]),
+            answer=float(_setting_text(settings["answer"])),
+            tolerance=float(_setting_text(settings["tolerance"])),
+            reveal=_setting_text(settings["reveal"]) or "",
         )
-
         return parent
+
+
+class TrainingCSVCheckCommand(command.CommandComponent):
+    COMMAND = "training"
+    SUBCOMMAND = "csv-check"
+
+    @staticmethod
+    def defaultSettings():
+        settings = command.CommandComponent.defaultSettings()
+        settings["id"] = (None, "Unique identifier used to save completion.")
+        settings["question"] = (
+            "Select the CSV file generated by your completed MOOSE input.",
+            "Prompt displayed above the file selector.",
+        )
+        settings["gold"] = (None, "Reference CSV file.")
+        settings["columns"] = (
+            None,
+            "Optional space-separated list of columns to compare. By default, "
+            "all columns except time are compared.",
+        )
+        settings["absolute_tolerance"] = (
+            0.0,
+            "Absolute numerical tolerance.",
+        )
+        settings["relative_tolerance"] = (
+            1e-8,
+            "Relative numerical tolerance.",
+        )
+        settings["reveal"] = (
+            "",
+            "Page revealed after the CSV passes.",
+        )
+        settings["next"] = (
+            None,
+            "Next exercise page revealed after the CSV passes.",
+        )
+        settings["next_label"] = (
+            "Continue to the next activity",
+            "Text displayed for the continuation link.",
+        )
+        return settings
+
+    def createToken(self, parent, info, page, settings):
+        required = ("id", "gold")
+        missing = [name for name in required if settings[name] is None]
+        if missing:
+            raise common.exceptions.MooseDocsException(
+                "Missing required CSV-check setting(s): {}".format(
+                    ", ".join(missing)
+                )
+            )
+
+        gold = _setting_text(settings["gold"])
+        if not os.path.isabs(gold):
+            gold = os.path.join(MooseDocs.ROOT_DIR, gold)
+
+        if not os.path.isfile(gold):
+            raise common.exceptions.MooseDocsException(
+                "The CSV-check gold file does not exist: {}".format(gold)
+            )
+
+        try:
+            with open(gold, "r", encoding="utf-8-sig", newline="") as stream:
+                reader = csv.DictReader(stream)
+                rows = list(reader)
+        except (OSError, csv.Error) as error:
+            raise common.exceptions.MooseDocsException(
+                "Unable to read the CSV-check gold file '{}': {}".format(
+                    gold, error
+                )
+            )
+
+        if not rows or reader.fieldnames is None:
+            raise common.exceptions.MooseDocsException(
+                "The CSV-check gold file has no data rows: {}".format(gold)
+            )
+
+        columns_setting = _setting_text(settings["columns"])
+        if columns_setting:
+            columns = columns_setting.split()
+        else:
+            columns = [
+                name
+                for name in reader.fieldnames
+                if name and name.strip().lower() != "time"
+            ]
+
+        final_row = rows[-1]
+        expected = {}
+        for name in columns:
+            if name not in final_row:
+                raise common.exceptions.MooseDocsException(
+                    "Column '{}' is missing from the CSV-check gold file: {}".format(
+                        name, gold
+                    )
+                )
+            try:
+                expected[name] = float(final_row[name])
+            except (TypeError, ValueError):
+                raise common.exceptions.MooseDocsException(
+                    "The final value in column '{}' is not numeric in: {}".format(
+                        name, gold
+                    )
+                )
+
+        expected_json = base64.b64encode(
+            json.dumps(expected, separators=(",", ":")).encode("utf-8")
+        ).decode("ascii")
+
+        TrainingCSVCheck(
+            parent,
+            check_id=_setting_text(settings["id"]),
+            question=_setting_text(settings["question"]),
+            expected_json=expected_json,
+            absolute_tolerance=float(
+                _setting_text(settings["absolute_tolerance"])
+            ),
+            relative_tolerance=float(
+                _setting_text(settings["relative_tolerance"])
+            ),
+            reveal=_setting_text(settings["reveal"]) or "",
+            next_page=_setting_text(settings["next"]) or "",
+            next_label=_setting_text(settings["next_label"]),
+        )
+        return parent
+
+
+class TrainingProgressCommand(command.CommandComponent):
+    COMMAND = "training"
+    SUBCOMMAND = "progress"
+
+    @staticmethod
+    def defaultSettings():
+        settings = command.CommandComponent.defaultSettings()
+        settings["id"] = (None, "Unique identifier for the progress widget.")
+        settings["title"] = ("Training progress", "Progress-widget title.")
+        settings["items"] = (
+            None,
+            "Space-separated training check identifiers in this track.",
+        )
+        return settings
+
+    def createToken(self, parent, info, page, settings):
+        required = ("id", "items")
+        missing = [name for name in required if settings[name] is None]
+        if missing:
+            raise common.exceptions.MooseDocsException(
+                "Missing required training-progress setting(s): {}".format(
+                    ", ".join(missing)
+                )
+            )
+
+        items = _setting_text(settings["items"]).split()
+        if not items:
+            raise common.exceptions.MooseDocsException(
+                "The training-progress items setting must contain at least one id."
+            )
+
+        items_json = base64.b64encode(
+            json.dumps(items, separators=(",", ":")).encode("utf-8")
+        ).decode("ascii")
+
+        TrainingProgress(
+            parent,
+            progress_id=_setting_text(settings["id"]),
+            title=_setting_text(settings["title"]),
+            items_json=items_json,
+        )
+        return parent
+
+
+class TrainingSequenceCommand(command.CommandComponent):
+    COMMAND = "training"
+    SUBCOMMAND = "sequence"
+
+    @staticmethod
+    def defaultSettings():
+        settings = command.CommandComponent.defaultSettings()
+        settings["id"] = (None, "Unique identifier for the guided sequence.")
+        settings["title"] = ("Guided exercise", "Sequence title.")
+        settings["completion"] = (
+            None,
+            "Completion identifier recorded after the final substep.",
+        )
+        settings["next"] = ("", "Optional next exercise page.")
+        settings["next_label"] = (
+            "Continue to the next exercise",
+            "Text displayed for the next-exercise link.",
+        )
+        settings["legacy_first"] = (
+            "",
+            "Optional earlier completion identifier migrated to Substep 1.",
+        )
+        return settings
+
+    def createToken(self, parent, info, page, settings):
+        required = ("id", "completion")
+        missing = [name for name in required if settings[name] is None]
+        if missing:
+            raise common.exceptions.MooseDocsException(
+                "Missing required training-sequence setting(s): {}".format(
+                    ", ".join(missing)
+                )
+            )
+
+        TrainingSequence(
+            parent,
+            sequence_id=_setting_text(settings["id"]),
+            title=_setting_text(settings["title"]),
+            completion_id=_setting_text(settings["completion"]),
+            next_page=_setting_text(settings["next"]) or "",
+            next_label=_setting_text(settings["next_label"]),
+            legacy_first=_setting_text(settings["legacy_first"]) or "",
+        )
+        return parent
+
+
+class TrainingSubstepCommand(command.CommandComponent):
+    COMMAND = "training"
+    SUBCOMMAND = "substep"
+
+    @staticmethod
+    def defaultSettings():
+        settings = command.CommandComponent.defaultSettings()
+        settings["id"] = (None, "Unique identifier for this substep.")
+        settings["title"] = (None, "Title displayed in the stepper navigation.")
+        settings["requires"] = (
+            None,
+            "Space-separated check identifiers required to finish the substep.",
+        )
+        return settings
+
+    def createToken(self, parent, info, page, settings):
+        required = ("id", "title", "requires")
+        missing = [name for name in required if settings[name] is None]
+        if missing:
+            raise common.exceptions.MooseDocsException(
+                "Missing required training-substep setting(s): {}".format(
+                    ", ".join(missing)
+                )
+            )
+
+        requirements = _setting_text(settings["requires"]).split()
+        if not requirements:
+            raise common.exceptions.MooseDocsException(
+                "A training substep must require at least one check identifier."
+            )
+
+        requirements_json = base64.b64encode(
+            json.dumps(requirements, separators=(",", ":")).encode("utf-8")
+        ).decode("ascii")
+
+        if "block" not in info or not info["block"].strip():
+            raise common.exceptions.MooseDocsException(
+                "The training substep command must use block syntax and "
+                "contain the complete substep content."
+            )
+
+        substep = TrainingSubstep(
+            parent,
+            substep_id=_setting_text(settings["id"]),
+            title=_setting_text(settings["title"]),
+            requirements_json=requirements_json,
+        )
+        return substep
 
 
 class RenderTrainingCheck(components.RenderComponent):
 
     def createHTML(self, parent, token, page):
-        return self._create(parent, token)
-
-    def createMaterialize(self, parent, token, page):
-        return self._create(parent, token)
-
-    def _create(self, parent, token):
         wrapper = html.Tag(
             parent,
             "div",
@@ -141,15 +415,11 @@ class RenderTrainingCheck(components.RenderComponent):
                 "data-check-id": token["check_id"],
                 "data-answer": str(token["answer"]),
                 "data-tolerance": str(token["tolerance"]),
-            },
+            }
         )
         wrapper.addClass("moose-training-check")
 
-        html.Tag(
-            wrapper,
-            "p",
-            string=token["question"],
-        )
+        html.Tag(wrapper, "p", string=token["question"])
 
         answer = html.Tag(
             wrapper,
@@ -176,186 +446,16 @@ class RenderTrainingCheck(components.RenderComponent):
         )
         feedback.addClass("moose-training-feedback")
 
-        reveal = html.Tag(
-            wrapper,
-            "a",
-            href=token["reveal"],
-            string="Open hints and solution",
-            style="display:none;",
-        )
-        reveal.addClass("btn")
-        reveal.addClass("moose-training-reveal")
-
-        return parent
-
-
-class TrainingCSVCheckCommand(command.CommandComponent):
-
-    COMMAND = "training"
-    SUBCOMMAND = "csv-check"
-
-    @staticmethod
-    def defaultSettings():
-        settings = command.CommandComponent.defaultSettings()
-
-        settings["id"] = (
-            None,
-            "Unique identifier used to save completion status.",
-        )
-        settings["question"] = (
-            "Select the CSV file generated by your completed MOOSE input.",
-            "Instructions displayed to the trainee.",
-        )
-        settings["gold"] = (
-            None,
-            "Gold CSV path relative to the MOOSE repository root.",
-        )
-        settings["columns"] = (
-            "",
-            "Space-separated columns to check. By default, all except time.",
-        )
-        settings["absolute_tolerance"] = (
-            0.01,
-            "Absolute numerical tolerance.",
-        )
-        settings["relative_tolerance"] = (
-            1e-8,
-            "Relative numerical tolerance.",
-        )
-        settings["reveal"] = (
-            None,
-            "Hints or solution page revealed after the CSV passes.",
-        )
-        settings["next"] = (
-            None,
-            "Next exercise page revealed after the CSV passes.",
-        )
-
-        return settings
-
-    def createToken(self, parent, info, page, settings):
-        required = ("id", "gold", "reveal")
-        missing = [
-            name
-            for name in required
-            if settings[name] is None
-        ]
-
-        if missing:
-            raise common.exceptions.MooseDocsException(
-                "Missing required CSV-check setting(s): {}".format(
-                    ", ".join(missing)
-                )
+        if token["reveal"]:
+            reveal = html.Tag(
+                wrapper,
+                "a",
+                href=token["reveal"],
+                string="Open hints and solution",
+                style="display:none;",
             )
-
-        gold_path = settings["gold"]
-
-        if not os.path.isabs(gold_path):
-            gold_path = os.path.join(
-                MooseDocs.ROOT_DIR,
-                gold_path,
-            )
-
-        if not os.path.isfile(gold_path):
-            raise common.exceptions.MooseDocsException(
-                "Training gold CSV does not exist: {}".format(
-                    gold_path
-                )
-            )
-
-        with open(
-            gold_path,
-            newline="",
-            encoding="utf-8-sig",
-        ) as csv_file:
-            rows = [
-                row
-                for row in csv.reader(csv_file)
-                if any(value.strip() for value in row)
-            ]
-
-        if len(rows) < 2:
-            raise common.exceptions.MooseDocsException(
-                "Training gold CSV must contain a header and data: {}".format(
-                    gold_path
-                )
-            )
-
-        header = [
-            value.strip()
-            for value in rows[0]
-        ]
-        final_row = [
-            value.strip()
-            for value in rows[-1]
-        ]
-
-        if len(header) != len(final_row):
-            raise common.exceptions.MooseDocsException(
-                "Header and final row have different column counts in: "
-                "{}".format(gold_path)
-            )
-
-        requested_columns = str(
-            settings["columns"]
-        ).split()
-
-        if not requested_columns:
-            requested_columns = [
-                name
-                for name in header
-                if name.lower() not in ("time", "timestep")
-            ]
-
-        missing_columns = [
-            name
-            for name in requested_columns
-            if name not in header
-        ]
-
-        if missing_columns:
-            raise common.exceptions.MooseDocsException(
-                "Gold CSV is missing requested column(s): {}".format(
-                    ", ".join(missing_columns)
-                )
-            )
-
-        expected = {}
-
-        for name in requested_columns:
-            index = header.index(name)
-
-            try:
-                expected[name] = float(final_row[index])
-            except ValueError as error:
-                raise common.exceptions.MooseDocsException(
-                    "Final value for CSV column '{}' is not numeric.".format(
-                        name
-                    )
-                ) from error
-
-        expected_json = json.dumps(
-            expected,
-            separators=(",", ":"),
-        )
-        expected_base64 = base64.b64encode(
-            expected_json.encode("utf-8")
-        ).decode("ascii")
-
-        TrainingCSVCheck(
-            parent,
-            check_id=settings["id"],
-            question=settings["question"],
-            expected_json=expected_base64,
-            absolute_tolerance=float(
-                settings["absolute_tolerance"]
-            ),
-            relative_tolerance=float(
-                settings["relative_tolerance"]
-            ),
-            reveal=settings["reveal"],
-            next_page=settings["next"] or "",
-        )
+            reveal.addClass("btn")
+            reveal.addClass("moose-training-reveal")
 
         return parent
 
@@ -363,33 +463,19 @@ class TrainingCSVCheckCommand(command.CommandComponent):
 class RenderTrainingCSVCheck(components.RenderComponent):
 
     def createHTML(self, parent, token, page):
-        return self._create(parent, token)
-
-    def createMaterialize(self, parent, token, page):
-        return self._create(parent, token)
-
-    def _create(self, parent, token):
         wrapper = html.Tag(
             parent,
             "div",
             **{
                 "data-check-id": token["check_id"],
                 "data-expected": token["expected_json"],
-                "data-absolute-tolerance": str(
-                    token["absolute_tolerance"]
-                ),
-                "data-relative-tolerance": str(
-                    token["relative_tolerance"]
-                ),
-            },
+                "data-absolute-tolerance": str(token["absolute_tolerance"]),
+                "data-relative-tolerance": str(token["relative_tolerance"]),
+            }
         )
         wrapper.addClass("moose-training-csv-check")
 
-        html.Tag(
-            wrapper,
-            "p",
-            string=token["question"],
-        )
+        html.Tag(wrapper, "p", string=token["question"])
 
         upload = html.Tag(
             wrapper,
@@ -416,31 +502,122 @@ class RenderTrainingCSVCheck(components.RenderComponent):
         )
         feedback.addClass("moose-training-csv-feedback")
 
-        results = html.Tag(
-            wrapper,
-            "div",
-        )
+        results = html.Tag(wrapper, "div")
         results.addClass("moose-training-csv-results")
 
-        reveal = html.Tag(
-            wrapper,
-            "a",
-            href=token["reveal"],
-            string="Open hints and solution",
-            style="display:none;",
-        )
-        reveal.addClass("btn")
-        reveal.addClass("moose-training-csv-reveal")
+        if token["reveal"]:
+            reveal = html.Tag(
+                wrapper,
+                "a",
+                href=token["reveal"],
+                string="Open hints and solution",
+                style="display:none;",
+            )
+            reveal.addClass("btn")
+            reveal.addClass("moose-training-csv-reveal")
 
         if token["next_page"]:
             next_link = html.Tag(
                 wrapper,
                 "a",
                 href=token["next_page"],
-                string="Continue to next exercise",
+                string=token["next_label"],
                 style="display:none; margin-left:0.5rem;",
             )
             next_link.addClass("btn")
             next_link.addClass("moose-training-csv-next")
 
         return parent
+
+
+class RenderTrainingProgress(components.RenderComponent):
+
+    def createHTML(self, parent, token, page):
+        wrapper = html.Tag(
+            parent,
+            "div",
+            **{
+                "data-progress-id": token["progress_id"],
+                "data-items": token["items_json"],
+            }
+        )
+        wrapper.addClass("card-panel")
+        wrapper.addClass("moose-training-progress")
+
+        html.Tag(wrapper, "h3", string=token["title"])
+
+        meter = html.Tag(
+            wrapper,
+            "div",
+            **{
+                "role": "progressbar",
+                "aria-valuemin": "0",
+                "aria-valuemax": "100",
+                "aria-valuenow": "0",
+                "aria-label": token["title"],
+            }
+        )
+        meter.addClass("progress")
+        meter.addClass("moose-training-progress-meter")
+
+        bar = html.Tag(meter, "div", style="width:0%;")
+        bar.addClass("determinate")
+        bar.addClass("moose-training-progress-bar")
+
+        status = html.Tag(
+            wrapper,
+            "p",
+            string="Progress is loading.",
+            **{"aria-live": "polite"},
+        )
+        status.addClass("moose-training-progress-status")
+
+        reset = html.Tag(
+            wrapper,
+            "button",
+            type="button",
+            string="Reset this track",
+            style="display:none;",
+        )
+        reset.addClass("btn-flat")
+        reset.addClass("moose-training-progress-reset")
+
+        return parent
+
+
+class RenderTrainingSequence(components.RenderComponent):
+
+    def createHTML(self, parent, token, page):
+        wrapper = html.Tag(
+            parent,
+            "div",
+            **{
+                "data-sequence-id": token["sequence_id"],
+                "data-title": token["title"],
+                "data-completion-id": token["completion_id"],
+                "data-next-page": token["next_page"],
+                "data-next-label": token["next_label"],
+                "data-legacy-first": token["legacy_first"],
+            }
+        )
+        wrapper.addClass("card-panel")
+        wrapper.addClass("moose-training-sequence")
+        html.Tag(wrapper, "p", string="Loading the guided exercise…")
+        return parent
+
+
+class RenderTrainingSubstep(components.RenderComponent):
+
+    def createHTML(self, parent, token, page):
+        panel = html.Tag(
+            parent,
+            "div",
+            **{
+                "data-substep-id": token["substep_id"],
+                "data-title": token["title"],
+                "data-requirements": token["requirements_json"],
+                "style": "display:none;",
+            }
+        )
+        panel.addClass("moose-training-substep-panel")
+        return panel

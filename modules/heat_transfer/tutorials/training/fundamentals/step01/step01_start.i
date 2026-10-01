@@ -75,5 +75,6 @@
   [csv]
     type = CSV
     execute_on = final
+    append_object_name = false
   []
 []
