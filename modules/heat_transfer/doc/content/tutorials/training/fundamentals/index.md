@@ -11,16 +11,16 @@ lock any page.
 These exercises introduce the principal components of a MOOSE heat-transfer
 input and progressively add physical and numerical complexity.
 
-!training progress id=heat-transfer-common title='Common foundation progress' items='heat-transfer-step01-complete heat-transfer-step02-complete heat-transfer-step03-output heat-transfer-step04-output heat-transfer-step05-output heat-transfer-step06-output'
+!training progress id=heat-transfer-common title='Common foundation progress' items='heat-transfer-step01-complete heat-transfer-step02-complete heat-transfer-step03-complete heat-transfer-step04-complete heat-transfer-step05-complete heat-transfer-step06-complete'
 
 | Exercise | Primary topic | Suggested prerequisite | Status |
 | - | - | - | - |
 | [Step 1: Steady One-Dimensional Conduction](tutorials/training/fundamentals/step01.md) | Conduction, fixed-temperature boundaries, postprocessors, and CSV validation | None | Available |
 | [Step 2: Prescribed Heat Flux and Energy Balance](tutorials/training/fundamentals/step02.md) | Flux boundary conditions and heat balance | Step 1 | Available (draft) |
-| [Step 3: Volumetric Heat Generation](tutorials/training/fundamentals/step03.md) | Internal heat sources and peak temperature | Step 1 | Planned |
-| [Step 4: Transient Heat Conduction](tutorials/training/fundamentals/step04.md) | Initial conditions, time derivatives, and time integration | Step 1 | Planned |
-| [Step 5: Convection and Radiation](tutorials/training/fundamentals/step05.md) | Convective and radiative surface conditions | Steps 1 and 4 | Planned |
-| [Step 6: Temperature-Dependent Conductivity](tutorials/training/fundamentals/step06.md) | Nonlinear materials and nonlinear solution methods | Steps 1 and 3 | Planned |
+| [Step 3: Volumetric Heat Generation](tutorials/training/fundamentals/step03.md) | Internal heat sources and peak temperature | Step 1 | Available (draft) |
+| [Step 4: Transient Heat Conduction](tutorials/training/fundamentals/step04.md) | Initial conditions, time derivatives, and time integration | Step 1 | Available (scaffold) |
+| [Step 5: Convection and Radiation](tutorials/training/fundamentals/step05.md) | Convective and radiative surface conditions | Steps 1 and 4 | Available (scaffold) |
+| [Step 6: Temperature-Dependent Conductivity](tutorials/training/fundamentals/step06.md) | Nonlinear materials and nonlinear solution methods | Steps 1 and 3 | Available (scaffold) |
 
 ## Graduate track: verification and development
 
@@ -60,8 +60,17 @@ Passing an exercise's final checker records that exercise in browser
 may open any exercise directly, and completing it updates the appropriate track
 without requiring earlier exercises to be marked complete.
 
-An exercise marked **Available (draft)** is fully interactive, but its expected
-answers were derived analytically rather than confirmed against an actual
-MOOSE run at the time it was added. See that exercise's hints-and-solutions
-page for the specific derivation and a note on what to check if a real run
-disagrees with it.
+An exercise marked **Available (draft)** is fully interactive, with real
+numeric or CSV validation, but its expected answers were derived
+analytically rather than confirmed against an actual MOOSE run at the time
+it was added. See that exercise's hints-and-solutions page for the specific
+derivation and a note on what to check if a real run disagrees with it.
+
+An exercise marked **Available (scaffold)** has real content, real
+starting input files, and a real guided sequence, but its checks accept
+the shared development unlock code rather than validating a specific
+answer — this is used where the underlying physics is transient or
+materially nonlinear, so no analytic shortcut comparable to the "draft"
+exercises' is available. These exercises are genuinely useful for
+reviewing structure and working through the physics by hand, but have no
+automatic numeric grading yet.
