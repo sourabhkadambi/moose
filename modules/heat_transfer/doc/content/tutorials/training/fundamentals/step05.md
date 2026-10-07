@@ -102,4 +102,4 @@ the resulting full five-point temperature profile.
 
 !training-end!
 
-!content pagination previous=step04.md next=step06.md
+!content pagination previous=tutorials/training/fundamentals/step04.md next=tutorials/training/fundamentals/step06.md

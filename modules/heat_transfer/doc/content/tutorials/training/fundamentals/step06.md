@@ -98,4 +98,4 @@ compare its shape to Step 1's straight-line baseline profile.
 
 !training-end!
 
-!content pagination previous=step05.md next=g01_analytic_transient.md
+!content pagination previous=tutorials/training/fundamentals/step05.md next=tutorials/training/fundamentals/g01_analytic_transient.md

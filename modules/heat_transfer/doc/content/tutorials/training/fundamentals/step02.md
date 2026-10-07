@@ -135,4 +135,4 @@ profile, not just the midpoint.
 
 !training-end!
 
-!content pagination previous=step01.md next=step03.md
+!content pagination previous=tutorials/training/fundamentals/step01.md next=tutorials/training/fundamentals/step03.md

@@ -52,6 +52,7 @@ TrainingProgress = tokens.newToken(
     progress_id="",
     title="",
     items_json="",
+    style="",
 )
 
 TrainingSequence = tokens.newToken(
@@ -348,6 +349,11 @@ class TrainingProgressCommand(command.CommandComponent):
             None,
             "Space-separated training check identifiers in this track.",
         )
+        settings["style"] = (
+            "",
+            "Optional inline CSS applied to the widget's own card element "
+            "(e.g. to match heights across two widgets shown side by side).",
+        )
         return settings
 
     def createToken(self, parent, info, page, settings):
@@ -375,6 +381,7 @@ class TrainingProgressCommand(command.CommandComponent):
             progress_id=_setting_text(settings["id"]),
             title=_setting_text(settings["title"]),
             items_json=items_json,
+            style=_setting_text(settings["style"]) or "",
         )
         return parent
 
@@ -539,11 +546,11 @@ class RenderTrainingPlaceholderCheck(components.RenderComponent):
             **{
                 "data-check-id": token["check_id"],
                 "data-code": token["code"],
+                "style": "border-left: 4px solid #ef6c00;",
             }
         )
         wrapper.addClass("moose-training-placeholder-check")
         wrapper.addClass("card-panel")
-        wrapper.style = "border-left: 4px solid #ef6c00;"
 
         banner = html.Tag(
             wrapper,
@@ -553,9 +560,9 @@ class RenderTrainingPlaceholderCheck(components.RenderComponent):
                 "development unlock code only. This is not a validated "
                 "physics check."
             ),
+            style="color:#ef6c00; font-weight:600; margin-top:0;",
         )
         banner.addClass("moose-training-placeholder-banner")
-        banner.style = "color:#ef6c00; font-weight:600; margin-top:0;"
 
         html.Tag(wrapper, "p", string=token["question"])
 
@@ -670,13 +677,16 @@ class RenderTrainingCSVCheck(components.RenderComponent):
 class RenderTrainingProgress(components.RenderComponent):
 
     def createHTML(self, parent, token, page):
+        wrapper_kwargs = {
+            "data-progress-id": token["progress_id"],
+            "data-items": token["items_json"],
+        }
+        if token["style"]:
+            wrapper_kwargs["style"] = token["style"]
         wrapper = html.Tag(
             parent,
             "div",
-            **{
-                "data-progress-id": token["progress_id"],
-                "data-items": token["items_json"],
-            }
+            **wrapper_kwargs
         )
         wrapper.addClass("card-panel")
         wrapper.addClass("moose-training-progress")

@@ -115,4 +115,4 @@ substep — and validate the complete five-point temperature profile.
 
 !training-end!
 
-!content pagination previous=step02.md next=step04.md
+!content pagination previous=tutorials/training/fundamentals/step02.md next=tutorials/training/fundamentals/step04.md

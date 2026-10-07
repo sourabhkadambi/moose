@@ -2,6 +2,8 @@
 
 [Return to all self-guided training](tutorials/training/index.md).
 
+!media media/training/heat_transfer_training_contour.png style=width:100%;max-width:500px;display:block;margin-left:auto;margin-right:auto; caption=Heat Transfer: steady 1D conduction, the common foundation's Step 1 baseline (300-400 K).
+
 This roadmap supports both sequential study and direct access to an individual
 exercise. The suggested prerequisites identify useful background but do not
 lock any page.

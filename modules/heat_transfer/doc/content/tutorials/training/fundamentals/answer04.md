@@ -38,7 +38,7 @@ with a chosen `dt` and `end_time`.
 
 ## Reference solution
 
-!listing modules/heat_transfer/tutorials/training/fundamentals/step04/step04_solution.i caption=Reference Step 4 solution (end_time=2000).
+!listing modules/heat_transfer/tutorials/training/fundamentals/step04/step04_solution.i caption=Reference Step 4 solution, end time 2000.
 
 ## Why there are no specific numeric answers on this page yet
 

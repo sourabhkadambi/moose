@@ -121,4 +121,4 @@ five-point temperature profile at that time.
 
 !training-end!
 
-!content pagination previous=step03.md next=step05.md
+!content pagination previous=tutorials/training/fundamentals/step03.md next=tutorials/training/fundamentals/step05.md
