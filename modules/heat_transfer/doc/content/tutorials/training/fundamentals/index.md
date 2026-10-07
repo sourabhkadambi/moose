@@ -11,8 +11,6 @@ lock any page.
 These exercises introduce the principal components of a MOOSE heat-transfer
 input and progressively add physical and numerical complexity.
 
-!training progress id=heat-transfer-common title='Common foundation progress' items='heat-transfer-step01-complete heat-transfer-step02-complete heat-transfer-step03-complete heat-transfer-step04-complete heat-transfer-step05-complete heat-transfer-step06-complete'
-
 | Exercise | Primary topic | Suggested prerequisite | Status |
 | - | - | - | - |
 | [Step 1: Steady One-Dimensional Conduction](tutorials/training/fundamentals/step01.md) | Conduction, fixed-temperature boundaries, postprocessors, and CSV validation | None | Available |
@@ -22,13 +20,13 @@ input and progressively add physical and numerical complexity.
 | [Step 5: Convection and Radiation](tutorials/training/fundamentals/step05.md) | Convective and radiative surface conditions | Steps 1 and 4 | Available (scaffold) |
 | [Step 6: Temperature-Dependent Conductivity](tutorials/training/fundamentals/step06.md) | Nonlinear materials and nonlinear solution methods | Steps 1 and 3 | Available (scaffold) |
 
-## Graduate track: verification and development
+!training progress id=heat-transfer-common title='Common foundation progress' items='heat-transfer-step01-complete heat-transfer-step02-complete heat-transfer-step03-complete heat-transfer-step04-complete heat-transfer-step05-complete heat-transfer-step06-complete'
+
+## Graduate track
 
 This track emphasizes numerical verification, convergence analysis, and MOOSE
 application development. Learners may enter the track directly if they already
 have the recommended background.
-
-!training progress id=heat-transfer-graduate title='Graduate track progress' items='heat-transfer-g01-output heat-transfer-g02-output heat-transfer-g03-output heat-transfer-g04-output'
 
 | Exercise | Primary topic | Suggested prerequisite | Status |
 | - | - | - | - |
@@ -37,13 +35,13 @@ have the recommended background.
 | [G3: Method of Manufactured Solutions](tutorials/training/fundamentals/g03_mms.md) | Formal code verification using MMS | G2 | Planned |
 | [G4: Custom Heat-Source Kernel](tutorials/training/fundamentals/g04_custom_kernel.md) | C++ development, residuals, Jacobians, and testing | G2 or equivalent MOOSE experience | Planned |
 
-## Professional track: engineering and nuclear applications
+!training progress id=heat-transfer-graduate title='Graduate track progress' items='heat-transfer-g01-complete heat-transfer-g02-complete heat-transfer-g03-complete heat-transfer-g04-complete'
+
+## Professional track
 
 This track emphasizes engineering workflows, standardized benchmarks, nuclear
 applications, and quality-assurance evidence. Experienced users may select an
 individual exercise without completing the common sequence.
-
-!training progress id=heat-transfer-professional title='Professional track progress' items='heat-transfer-p01-output heat-transfer-p02-output heat-transfer-p03-output heat-transfer-p04-output heat-transfer-p05-output'
 
 | Exercise | Primary topic | Suggested prerequisite | Status |
 | - | - | - | - |
@@ -52,6 +50,8 @@ individual exercise without completing the common sequence.
 | [P3: Convection and Radiation Benchmark](tutorials/training/fundamentals/p03_convection_radiation.md) | Engineering surface boundary conditions | Step 5 | Planned |
 | [P4: Fuel Pellet–Gap–Cladding Heat Transfer](tutorials/training/fundamentals/p04_fuel_rod_gap.md) | Axisymmetric fuel geometry and gap resistance | P1 and Step 5 | Planned |
 | [P5: Heat-Transfer QA and Verification](tutorials/training/fundamentals/p05_qa_vv.md) | Requirements, gold files, TestHarness, and CIVET evidence | Any completed professional exercise | Planned |
+
+!training progress id=heat-transfer-professional title='Professional track progress' items='heat-transfer-p01-complete heat-transfer-p02-complete heat-transfer-p03-complete heat-transfer-p04-complete heat-transfer-p05-complete'
 
 ## Progress and direct access
 

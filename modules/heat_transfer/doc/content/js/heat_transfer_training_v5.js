@@ -368,6 +368,8 @@
     [
       "See MOOSE systems and objects used",
       "See parameters available for the required object",
+      "Graduate track",
+      "Professional track",
     ].forEach(function (label) {
       const heading = Array.from(document.querySelectorAll("h2")).find(
         function (candidate) {
