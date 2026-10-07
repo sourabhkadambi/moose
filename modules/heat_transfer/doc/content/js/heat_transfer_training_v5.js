@@ -368,6 +368,7 @@
     [
       "See MOOSE systems and objects used",
       "See parameters available for the required object",
+      "Common foundation",
       "Graduate track",
       "Professional track",
     ].forEach(function (label) {

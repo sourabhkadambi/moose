@@ -60,6 +60,8 @@ Passing an exercise's final checker records that exercise in browser
 may open any exercise directly, and completing it updates the appropriate track
 without requiring earlier exercises to be marked complete.
 
+!training progress id=heat-transfer-overall title='Heat Transfer (all tracks)' items='heat-transfer-step01-complete heat-transfer-step02-complete heat-transfer-step03-complete heat-transfer-step04-complete heat-transfer-step05-complete heat-transfer-step06-complete heat-transfer-g01-complete heat-transfer-g02-complete heat-transfer-g03-complete heat-transfer-g04-complete heat-transfer-p01-complete heat-transfer-p02-complete heat-transfer-p03-complete heat-transfer-p04-complete heat-transfer-p05-complete'
+
 An exercise marked **Available (draft)** is fully interactive, with real
 numeric or CSV validation, but its expected answers were derived
 analytically rather than confirmed against an actual MOOSE run at the time
