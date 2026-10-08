@@ -26,16 +26,16 @@ input and progressively add physical and numerical complexity.
 
 ## Graduate track
 
-This track emphasizes numerical verification, convergence analysis, and MOOSE
-application development. Learners may enter the track directly if they already
-have the recommended background.
+This track emphasizes numerical verification and convergence analysis --
+input-file-based exercises only, no C++ development. Learners may enter
+the track directly if they already have the recommended background.
 
 | Exercise | Primary topic | Suggested prerequisite | Status |
 | - | - | - | - |
 | [G1: Transient Conduction with an Analytic Solution](tutorials/training/fundamentals/g01_analytic_transient.md) | Error relative to an analytic transient solution | Step 4 | Available (draft) |
-| [G2: Mesh and Element-Order Convergence](tutorials/training/fundamentals/g02_convergence.md) | Spatial convergence and observed order of accuracy | G1 | Planned |
-| [G3: Method of Manufactured Solutions](tutorials/training/fundamentals/g03_mms.md) | Formal code verification using MMS | G2 | Planned |
-| [G4: Custom Heat-Source Kernel](tutorials/training/fundamentals/g04_custom_kernel.md) | C++ development, residuals, Jacobians, and testing | G2 or equivalent MOOSE experience | Planned |
+| [G2: Mesh and Element-Order Convergence](tutorials/training/fundamentals/g02_convergence.md) | Spatial convergence and observed order of accuracy | G1 | Available (draft) |
+| [G3: Method of Manufactured Solutions](tutorials/training/fundamentals/g03_mms.md) | Formal code verification using MMS | G2 | Available (draft) |
+| [G4: Global Energy Balance Verification](tutorials/training/fundamentals/g04_conservation.md) | Conservation as a structural, mesh-independent sanity check | G2 or G3 | Available (draft) |
 
 !training progress id=heat-transfer-graduate title='Graduate track progress' items='heat-transfer-g01-complete heat-transfer-g02-complete heat-transfer-g03-complete heat-transfer-g04-complete'
 
@@ -47,9 +47,9 @@ individual exercise without completing the common sequence.
 
 | Exercise | Primary topic | Suggested prerequisite | Status |
 | - | - | - | - |
-| [P1: Composite Multilayer Wall](tutorials/training/fundamentals/p01_composite_wall.md) | Multiple materials, interfaces, and thermal resistance | Step 1 | Planned |
-| [P2: NAFEMS T3 Transient-Conduction Benchmark](tutorials/training/fundamentals/p02_nafems_t3.md) | Standardized benchmark and mesh sensitivity | Step 4 | Planned |
-| [P3: Convection and Radiation Benchmark](tutorials/training/fundamentals/p03_convection_radiation.md) | Engineering surface boundary conditions | Step 5 | Planned |
+| [P1: Composite Multilayer Wall](tutorials/training/fundamentals/p01_composite_wall.md) | Multiple materials, interfaces, and thermal resistance | Step 1 | Available (draft) |
+| [P2: NAFEMS T3 Transient-Conduction Benchmark](tutorials/training/fundamentals/p02_nafems_t3.md) | Standardized benchmark and mesh sensitivity | Step 4 | Available (draft) |
+| [P3: Convection and Radiation Benchmark](tutorials/training/fundamentals/p03_convection_radiation.md) | Engineering surface boundary conditions | Step 5 | Available (draft) |
 | [P4: Fuel Pellet–Gap–Cladding Heat Transfer](tutorials/training/fundamentals/p04_fuel_rod_gap.md) | Axisymmetric fuel geometry and gap resistance | P1 and Step 5 | Planned |
 | [P5: Heat-Transfer QA and Verification](tutorials/training/fundamentals/p05_qa_vv.md) | Requirements, gold files, TestHarness, and CIVET evidence | Any completed professional exercise | Planned |
 
