@@ -18,9 +18,9 @@ input and progressively add physical and numerical complexity.
 | [Step 1: Steady One-Dimensional Conduction](tutorials/training/fundamentals/step01.md) | Conduction, fixed-temperature boundaries, postprocessors, and CSV validation | None | Available |
 | [Step 2: Prescribed Heat Flux and Energy Balance](tutorials/training/fundamentals/step02.md) | Flux boundary conditions and heat balance | Step 1 | Available (draft) |
 | [Step 3: Volumetric Heat Generation](tutorials/training/fundamentals/step03.md) | Internal heat sources and peak temperature | Step 1 | Available (draft) |
-| [Step 4: Transient Heat Conduction](tutorials/training/fundamentals/step04.md) | Initial conditions, time derivatives, and time integration | Step 1 | Available (scaffold) |
-| [Step 5: Convection and Radiation](tutorials/training/fundamentals/step05.md) | Convective and radiative surface conditions | Steps 1 and 4 | Available (scaffold) |
-| [Step 6: Temperature-Dependent Conductivity](tutorials/training/fundamentals/step06.md) | Nonlinear materials and nonlinear solution methods | Steps 1 and 3 | Available (scaffold) |
+| [Step 4: Transient Heat Conduction](tutorials/training/fundamentals/step04.md) | Initial conditions, time derivatives, and time integration | Step 1 | Available (draft) |
+| [Step 5: Convection and Radiation](tutorials/training/fundamentals/step05.md) | Convective and radiative surface conditions | Steps 1 and 4 | Available (draft) |
+| [Step 6: Temperature-Dependent Conductivity](tutorials/training/fundamentals/step06.md) | Nonlinear materials and nonlinear solution methods | Steps 1 and 3 | Available (draft) |
 
 !training progress id=heat-transfer-common title='Common foundation progress' items='heat-transfer-step01-complete heat-transfer-step02-complete heat-transfer-step03-complete heat-transfer-step04-complete heat-transfer-step05-complete heat-transfer-step06-complete'
 
@@ -32,7 +32,7 @@ have the recommended background.
 
 | Exercise | Primary topic | Suggested prerequisite | Status |
 | - | - | - | - |
-| [G1: Transient Conduction with an Analytic Solution](tutorials/training/fundamentals/g01_analytic_transient.md) | Error relative to an analytic transient solution | Step 4 | Planned |
+| [G1: Transient Conduction with an Analytic Solution](tutorials/training/fundamentals/g01_analytic_transient.md) | Error relative to an analytic transient solution | Step 4 | Available (draft) |
 | [G2: Mesh and Element-Order Convergence](tutorials/training/fundamentals/g02_convergence.md) | Spatial convergence and observed order of accuracy | G1 | Planned |
 | [G3: Method of Manufactured Solutions](tutorials/training/fundamentals/g03_mms.md) | Formal code verification using MMS | G2 | Planned |
 | [G4: Custom Heat-Source Kernel](tutorials/training/fundamentals/g04_custom_kernel.md) | C++ development, residuals, Jacobians, and testing | G2 or equivalent MOOSE experience | Planned |
@@ -70,11 +70,16 @@ analytically rather than confirmed against an actual MOOSE run at the time
 it was added. See that exercise's hints-and-solutions page for the specific
 derivation and a note on what to check if a real run disagrees with it.
 
-An exercise marked **Available (scaffold)** has real content, real
-starting input files, and a real guided sequence, but its checks accept
-the shared development unlock code rather than validating a specific
-answer — this is used where the underlying physics is transient or
-materially nonlinear, so no analytic shortcut comparable to the "draft"
-exercises' is available. These exercises are genuinely useful for
-reviewing structure and working through the physics by hand, but have no
-automatic numeric grading yet.
+An exercise marked **Available (scaffold)** (none currently, though this
+status may appear again as new exercises are added) has real content,
+real starting input files, and a real guided sequence, but its checks
+accept only the shared development unlock code rather than validating a
+specific answer — this is reserved for cases where no analytic shortcut
+is available at all, not even an unconfirmed one. Steps 4-6 initially
+carried this status, since their underlying physics is transient or
+materially nonlinear; each was later found to have a tractable analytic
+or numerical approach after all (an independent transient solver for
+Step 4, and closed-form reductions for Steps 5-6 — see each exercise's
+`gold/PROVENANCE.md`), so all three are now marked "draft" instead.
+Every check in this module, draft or otherwise, still accepts the shared
+development unlock code as a fallback alongside its real answer.

@@ -21,7 +21,7 @@ landing page rather than a dead end, so you always land somewhere real.
 Conduction, transient response, boundary interactions, verification, and
 engineering applications.
 
-Steps 1-3 available; Steps 4-6 available (scaffold); graduate/professional
+Common foundation (Steps 1-6) available; graduate/professional
 planned.
 !style-end!
 

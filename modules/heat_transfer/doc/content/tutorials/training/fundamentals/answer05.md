@@ -34,23 +34,34 @@ end.
 
 !listing modules/heat_transfer/tutorials/training/fundamentals/step05/step05_solution.i caption=Reference Step 5 solution (convective boundary, Substep 1).
 
-## Why there are no specific numeric answers on this page
+## Reference values
 
-This problem is nonlinear (especially once radiation is involved), so the
-same analytic-exactness argument used for Steps 1-3 does not apply, and
-this environment cannot run MOOSE to produce real reference numbers
-instead. What can be said with confidence, qualitatively:
+This exercise's checks now use real reference values, found by solving
+the reduced one-variable energy balance at the boundary directly (see
+`gold/PROVENANCE.md` for the full derivation) -- despite the radiative
+`T^4` nonlinearity, this specific problem (no source, one fixed boundary)
+reduces to a single solvable equation, the same way Step 2's own
+exactness argument already applies to its own no-source case.
 
-- The right-boundary surface temperature should land strictly BETWEEN
-  300 K and 500 K in every case in this exercise — if it is outside that
-  range, something is wrong.
-- A LARGER heat-transfer coefficient should pull the surface temperature
-  CLOSER to 300 K (more effective cooling holds the surface nearer the
-  environment's temperature).
-- Comparing Substep 1 (convection) against Substep 3 (radiation) at this
-  exercise's temperatures, neither mechanism should be obviously
-  negligible — if one comes out many orders of magnitude smaller than the
-  other, double-check the chosen emissivity and heat-transfer-coefficient
-  values before concluding radiation truly doesn't matter here.
+| Case | Surface temperature | Heat flux (W/m^2) |
+| - | -: | -: |
+| Substep 1 (h=50) | 433.3333 K | 6666.6667 |
+| Substep 2, low (h=10) | 481.8182 K | 1818.1818 |
+| Substep 2, high (h=200) | 366.6667 K | 13333.3333 |
+| Substep 3 (radiative, eps=0.8) | 479.6617 K | 2033.8339 |
+| Substep 4 (combined) | 425.8383 K | 7416.1710 |
+
+A few qualitative patterns worth confirming your own results also show:
+
+- Every surface temperature above lands strictly BETWEEN 300 K and 500 K
+  -- if yours is outside that range, something is wrong.
+- A LARGER heat-transfer coefficient pulls the surface temperature
+  CLOSER to 300 K (compare Substep 2's low and high cases) -- more
+  effective cooling holds the surface nearer the environment's
+  temperature.
+- At this exercise's temperatures, radiation (Substep 3) is NOT
+  negligible compared to convection (Substep 1) -- its heat flux is
+  smaller here, but not by orders of magnitude, which is the whole point
+  of choosing a 500 K hot end rather than a room-temperature one.
 
 !content pagination previous=tutorials/training/fundamentals/step05.md next=tutorials/training/fundamentals/step06.md

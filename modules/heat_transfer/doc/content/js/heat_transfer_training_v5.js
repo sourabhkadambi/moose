@@ -3,6 +3,13 @@
 
   const STORAGE_PREFIX = "moose-training-";
 
+  // Shared development unlock code, usable as a bypass on ANY check type
+  // (numeric, CSV, or placeholder) -- not just placeholder checks. Must
+  // match PLACEHOLDER_UNLOCK_CODE in python/MooseDocs/extensions/training.py.
+  // This is a navigation/review convenience only, not a security mechanism
+  // and not a validated physics answer.
+  const PLACEHOLDER_UNLOCK_CODE = "MOOSE-DEV-UNLOCK";
+
   function stripWrapperQuotes(value) {
     let text = String(value || "").trim();
     if (text[0] === "'" || text[0] === '"') {
@@ -495,9 +502,24 @@
         }
 
         function checkAnswer() {
-          const value = Number(input.value);
+          const entered = input.value.trim();
 
-          if (input.value.trim() === "" || !Number.isFinite(value)) {
+          if (
+            entered !== "" &&
+            entered.toUpperCase() === PLACEHOLDER_UNLOCK_CODE.toUpperCase()
+          ) {
+            showCompleted(
+              "Unlock code accepted. This substep has been marked " +
+                "complete for navigation purposes only \u2014 no physics " +
+                "answer has been validated here.",
+              true
+            );
+            return;
+          }
+
+          const value = Number(entered);
+
+          if (entered === "" || !Number.isFinite(value)) {
             showFailure("Enter a numeric value.");
             return;
           }
@@ -524,12 +546,6 @@
         }
       });
   }
-
-  // Shared default unlock code for placeholder checks. Must match
-  // PLACEHOLDER_UNLOCK_CODE in python/MooseDocs/extensions/training.py.
-  // This is a navigation convenience only, not a security mechanism or a
-  // validated physics check.
-  const PLACEHOLDER_UNLOCK_CODE = "MOOSE-DEV-UNLOCK";
 
   function initializePlaceholderChecks() {
     document
@@ -620,6 +636,7 @@
       .querySelectorAll(".moose-training-csv-check")
       .forEach(function (widget) {
         const upload = widget.querySelector(".moose-training-csv-file");
+        const codeInput = widget.querySelector(".moose-training-csv-code");
         const button = widget.querySelector(".moose-training-csv-submit");
         const feedback = widget.querySelector(
           ".moose-training-csv-feedback"
@@ -689,8 +706,24 @@
         function checkSelectedFile() {
           results.replaceChildren();
 
+          const enteredCode = codeInput ? codeInput.value.trim() : "";
+          if (
+            enteredCode !== "" &&
+            enteredCode.toUpperCase() === PLACEHOLDER_UNLOCK_CODE.toUpperCase()
+          ) {
+            showCompleted(
+              "Unlock code accepted. This substep has been marked " +
+                "complete for navigation purposes only \u2014 no physics " +
+                "answer has been validated here.",
+              true
+            );
+            return;
+          }
+
           if (!upload.files || upload.files.length === 0) {
-            showFailure("Select a CSV file first.");
+            showFailure(
+              "Select a CSV file, or enter the development unlock code."
+            );
             return;
           }
 

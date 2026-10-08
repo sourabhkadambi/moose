@@ -12,15 +12,18 @@ After completing this exercise, you should be able to:
 
 ## A note on this exercise's checks
 
-Unlike Steps 1-3, this exercise's checks use the shared development unlock
-code rather than a numeric or CSV comparison. Validating a transient result
-analytically the way Steps 1-3 were validated would require matching
-MOOSE's specific default time-integration scheme and solver tolerances —
-details this environment cannot confirm without actually running MOOSE.
-The physics discussion, input files, and questions below are real; only
-the automatic grading is deferred. Treat your own computed values as the
-reference for now, and compare them against the discussion in
-`answer04.md` once it exists with real numbers.
+This exercise's checks use real expected values, produced by an
+independent transient finite-element solver (not MOOSE itself) using the
+same mesh, material properties, and boundary/initial conditions as
+`step04_solution.i` — see `gold/PROVENANCE.md` for the full derivation.
+Unlike every other step in this module, this one carries a genuine,
+clearly-flagged extra source of uncertainty: the specific numeric answer
+at a finite time depends on which time-integration scheme MOOSE actually
+uses by default (assumed here to be Backward Euler), not just on the
+spatial mesh. Substep 1's tolerance is deliberately wider than elsewhere
+in this module to accommodate this; Substep 2's long-time check is tight,
+since it approaches the scheme-independent steady state. The development
+unlock code remains available as a fallback on every check.
 
 ## See MOOSE systems and objects used
 
@@ -80,10 +83,7 @@ temperature at `end_time = 2000` will be closer to 300 K (its initial
 value) or 350 K (Step 1's steady-state midpoint for this same boundary
 pair). Then run it and see which was closer.
 
-Enter the development unlock code once you have run this case and compared
-your result against your prediction.
-
-!training placeholder-check id=heat-transfer-step04-substep01 question='Run the transient case above and compare your result to your prediction, then enter the development unlock code to continue.' reveal=answer04.html
+!training check id=heat-transfer-step04-substep01 question='Enter the computed midpoint temperature, in K, at an end time of 2000 seconds.' answer=349.2314 tolerance=2.0 reveal=answer04.html
 
 !training-end!
 
@@ -95,7 +95,7 @@ midpoint temperature against Step 1's steady-state answer for these same
 boundary values (350 K). The closer your `end_time` is to "long enough,"
 the closer the two should agree.
 
-!training placeholder-check id=heat-transfer-step04-substep02 question='Run the longer case and compare its midpoint temperature to Step 1s steady-state value of 350, then enter the development unlock code to continue.'
+!training check id=heat-transfer-step04-substep02 question='Enter the computed midpoint temperature, in K, at an end time of 20000 seconds.' answer=350.0 tolerance=0.5
 
 !training-end!
 
@@ -114,10 +114,10 @@ answer; a result that keeps changing suggests the opposite.
 
 !training! substep id=step04-substep-4 title='Full-profile check at a new time' requires='heat-transfer-step04-substep04'
 
-Choose your own `end_time` (not 2000 or 20000) and record the full
-five-point temperature profile at that time.
+Use `end_time = 1000` (a third, distinct time from Substeps 1 and 2) and
+record the full five-point temperature profile at that time.
 
-!training placeholder-check id=heat-transfer-step04-substep04 question='Record the full five-point profile at a time of your own choosing, then enter the development unlock code to continue.' reveal=answer04.html
+!training csv-check id=heat-transfer-step04-substep04 gold=modules/heat_transfer/tutorials/training/fundamentals/step04/gold/step04_t1000_out.csv absolute_tolerance=2.0 relative_tolerance=1e-8 reveal=answer04.html
 
 !training-end!
 

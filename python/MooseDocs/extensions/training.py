@@ -501,8 +501,8 @@ class RenderTrainingCheck(components.RenderComponent):
         answer = html.Tag(
             wrapper,
             "input",
-            type="number",
-            step="any",
+            type="text",
+            placeholder="A number, or MOOSE-DEV-UNLOCK",
             **{"aria-label": token["question"]},
         )
         answer.addClass("moose-training-answer")
@@ -629,6 +629,25 @@ class RenderTrainingCSVCheck(components.RenderComponent):
             **{"aria-label": token["question"]},
         )
         upload.addClass("moose-training-csv-file")
+
+        html.Tag(
+            wrapper,
+            "p",
+            string=(
+                "Or, enter the shared development unlock code instead of "
+                "a file:"
+            ),
+            style="margin-bottom:0.25rem;color:#666;font-size:0.9em;",
+        )
+
+        code_input = html.Tag(
+            wrapper,
+            "input",
+            type="text",
+            placeholder="MOOSE-DEV-UNLOCK",
+            **{"aria-label": "Development unlock code"},
+        )
+        code_input.addClass("moose-training-csv-code")
 
         button = html.Tag(
             wrapper,

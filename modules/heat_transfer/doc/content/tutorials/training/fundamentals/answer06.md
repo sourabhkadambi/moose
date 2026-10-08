@@ -37,26 +37,34 @@ The new material must specify:
 
 !listing modules/heat_transfer/tutorials/training/fundamentals/step06/step06_solution.i caption=Reference Step 6 solution (Substep 1, 0.2%/K dependence).
 
-## Why there are no specific numeric answers on this page
+## Reference values
 
-This problem is genuinely nonlinear, so the exactness argument used for
-Steps 1-3 does not apply, and this environment cannot run MOOSE to produce
-real reference numbers instead. What can be said with confidence,
-qualitatively:
+Despite this problem's nonlinearity, it has an exact closed-form solution
+via the classical Kirchhoff transform (see `gold/PROVENANCE.md` for the
+full derivation) -- this exercise's checks now use these real values,
+not the development unlock code.
 
-- The profile should still start at 300 K and end at 400 K (the fixed
-  boundary values are unaffected by how conductivity varies in between),
-  but the points in between should NOT fall on the straight line
-  connecting those two end points the way they did in Steps 1 and 2.
-- Because conductivity INCREASES with temperature here, and higher
-  temperature occurs on the right half of the bar, that half should
-  conduct heat slightly more easily than the left half — which tends to
-  flatten the profile somewhat on the right and steepen it somewhat on
-  the left, relative to the straight-line baseline. If your profile curves
-  the opposite way, double-check the sign and form of your expression.
+| Case | Full profile (x = 0, 0.025, 0.05, 0.075, 0.1) |
+| - | - |
+| Substep 1 (0.2%/K, 300-400 K) | 300.0000, 326.7827, 352.2681, 376.6281, 400.0000 |
+| Substep 2 / 4 (1%/K, 300-400 K) | 300.0000, 332.2876, 358.1139, 380.2776, 400.0000 |
+| Substep 3 (1%/K, 300-800 K) | 300.0000, 512.2499, 630.1163, 722.0153, 800.0000 |
+
+A few qualitative patterns worth confirming your own results also show:
+
+- Every profile above still starts and ends at the fixed boundary values,
+  but the interior points sit ABOVE the straight line Step 1's constant
+  conductivity would have given for the same boundary values (compare
+  Substep 1's 352.2681 at the midpoint against Step 1's exactly-linear
+  350.0000) -- conductivity increasing toward the hot end lets that
+  region conduct more easily, which "fills in" the temperature there
+  faster than a straight line would.
 - The nonlinear iteration count should be higher than 1 (the constant-
   conductivity baseline's typical count), and should generally increase
   further as Substep 2 and Substep 3 make the dependence and the
-  temperature range larger.
+  temperature range larger -- this specific count is genuinely
+  solver-dependent and not something this derivation predicts, which is
+  why it remains an ungraded, qualitative comparison in the exercise
+  itself.
 
 !content pagination previous=tutorials/training/fundamentals/step06.md next=tutorials/training/fundamentals/g01_analytic_transient.md

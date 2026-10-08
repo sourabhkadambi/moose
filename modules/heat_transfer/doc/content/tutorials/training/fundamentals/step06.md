@@ -12,10 +12,16 @@ After completing this exercise, you should be able to:
 
 ## A note on this exercise's checks, and on object-name confidence
 
-As with Steps 4 and 5, this exercise uses the shared development unlock
-code rather than a numeric or CSV comparison — once conductivity itself
-depends on temperature, the problem is genuinely nonlinear, and the
-analytic-exactness argument used for Steps 1-3 no longer applies.
+Despite conductivity itself depending on temperature, this problem has an
+exact closed-form solution via the classical Kirchhoff transform (a
+standard technique for exactly this problem class), so this exercise's
+profile checks use real, derived expected values rather than the
+development unlock code — see `gold/PROVENANCE.md` for the full
+derivation. The unlock code still works as a fallback on every check
+below. The nonlinear-iteration-count comparisons mentioned in each
+substep remain ungraded observations, since actual solver iteration
+counts are genuinely implementation-dependent and not something this
+derivation can predict.
 
 `DerivativeParsedMaterial`, used below to define conductivity as a formula
 in `T`, is a real MOOSE material type used for exactly this purpose
@@ -61,7 +67,7 @@ change along the length of the bar. Then run it and check MOOSE's console
 output for how many nonlinear iterations it took to converge, and compare
 that to the constant-conductivity baseline (typically a single iteration).
 
-!training placeholder-check id=heat-transfer-step06-substep01 question='Run this case, compare the profile shape and iteration count to your prediction, then enter the development unlock code to continue.' reveal=answer06.html
+!training csv-check id=heat-transfer-step06-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/step06/gold/step06_a002_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer06.html
 
 !training-end!
 
@@ -71,7 +77,7 @@ Increase the sensitivity from 0.2 percent per Kelvin to 1 percent per
 Kelvin (`k(T) = 10 * (1 + 0.01 * (T - 300))`). Compare the resulting
 profile's curvature and the nonlinear iteration count against Substep 1.
 
-!training placeholder-check id=heat-transfer-step06-substep02 question='Compare the stronger-dependence case against Substep 1, then enter the development unlock code to continue.'
+!training csv-check id=heat-transfer-step06-substep02 gold=modules/heat_transfer/tutorials/training/fundamentals/step06/gold/step06_a01_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
 
 !training-end!
 
@@ -84,7 +90,7 @@ converge, investigate MOOSE's nonlinear solver controls (for example,
 `nl_max_its`, `nl_rel_tol`, or enabling a line search) rather than assuming
 your input file's physics is wrong.
 
-!training placeholder-check id=heat-transfer-step06-substep03 question='Run this more strongly nonlinear case, adjusting solver controls if needed, then enter the development unlock code to continue.'
+!training csv-check id=heat-transfer-step06-substep03 gold=modules/heat_transfer/tutorials/training/fundamentals/step06/gold/step06_a01_wide_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
 
 !training-end!
 
@@ -94,7 +100,7 @@ Using the Substep 2 configuration (1-percent-per-Kelvin dependence, 400 K
 right boundary), record the full five-point temperature profile and
 compare its shape to Step 1's straight-line baseline profile.
 
-!training placeholder-check id=heat-transfer-step06-substep04 question='Record the full profile for the Substep 2 configuration, then enter the development unlock code to continue.' reveal=answer06.html
+!training csv-check id=heat-transfer-step06-substep04 gold=modules/heat_transfer/tutorials/training/fundamentals/step06/gold/step06_a01_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer06.html
 
 !training-end!
 
