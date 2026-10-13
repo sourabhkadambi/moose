@@ -53,6 +53,7 @@ TrainingProgress = tokens.newToken(
     title="",
     items_json="",
     style="",
+    embedded=False,
 )
 
 TrainingSequence = tokens.newToken(
@@ -352,7 +353,17 @@ class TrainingProgressCommand(command.CommandComponent):
         settings["style"] = (
             "",
             "Optional inline CSS applied to the widget's own card element "
-            "(e.g. to match heights across two widgets shown side by side).",
+            "(e.g. to match heights across two widgets shown side by side). "
+            "Ignored when embedded=true, since there is no card element in "
+            "that case.",
+        )
+        settings["embedded"] = (
+            "false",
+            "When 'true', renders just the progress bar, status text, and "
+            "reset button -- no wrapping card-panel, no title -- so this "
+            "widget can be placed inside an existing card-panel (for "
+            "example, directly below a module's own description) instead "
+            "of appearing as its own separate, titled card.",
         )
         return settings
 
@@ -376,12 +387,15 @@ class TrainingProgressCommand(command.CommandComponent):
             json.dumps(items, separators=(",", ":")).encode("utf-8")
         ).decode("ascii")
 
+        embedded = _setting_text(settings["embedded"]).strip().lower() == "true"
+
         TrainingProgress(
             parent,
             progress_id=_setting_text(settings["id"]),
             title=_setting_text(settings["title"]),
             items_json=items_json,
             style=_setting_text(settings["style"]) or "",
+            embedded=embedded,
         )
         return parent
 
@@ -707,10 +721,10 @@ class RenderTrainingProgress(components.RenderComponent):
             "div",
             **wrapper_kwargs
         )
-        wrapper.addClass("card-panel")
         wrapper.addClass("moose-training-progress")
-
-        html.Tag(wrapper, "h3", string=token["title"])
+        if not token["embedded"]:
+            wrapper.addClass("card-panel")
+            html.Tag(wrapper, "h3", string=token["title"])
 
         meter = html.Tag(
             wrapper,
