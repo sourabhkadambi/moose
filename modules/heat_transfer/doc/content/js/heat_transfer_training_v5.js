@@ -419,7 +419,174 @@
       }
 
       summary.dataset.trainingCollapsible = "true";
+
+      if (Object.prototype.hasOwnProperty.call(TRACK_ICONS, label)) {
+        enhanceTrackSummary(details, summary, label);
+      }
     });
+  }
+
+  // Inline SVG icons for the three track headings (no icon font needed).
+  const TRACK_ICONS = {
+    "Common foundation":
+      '<polyline points="4,20 4,15 9,15 9,10 14,10 14,5 20,5"/>',
+    "Graduate track":
+      '<polyline points="3,4 3,20 21,20"/>' +
+      '<polyline points="6,16 10,11 14,13 20,6"/>',
+    "Professional track":
+      '<rect x="3" y="7" width="18" height="13" rx="2"/>' +
+      '<path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  };
+
+  function svgIcon(body, size) {
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ' +
+      'width="' + size + '" height="' + size + '" fill="none" ' +
+      'stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+      'stroke-linejoin="round" aria-hidden="true">' + body + "</svg>"
+    );
+  }
+
+  function ensureTrackSummaryStyles() {
+    if (document.getElementById("moose-training-track-styles")) {
+      return;
+    }
+    const style = document.createElement("style");
+    style.id = "moose-training-track-styles";
+    style.textContent =
+      "summary.moose-training-track-summary{list-style:none;}" +
+      "summary.moose-training-track-summary::-webkit-details-marker" +
+      "{display:none;}" +
+      ".moose-training-track-chevron{transition:transform 0.2s;}" +
+      "details[open]>summary .moose-training-track-chevron" +
+      "{transform:rotate(180deg);}";
+    document.head.appendChild(style);
+  }
+
+  // Turns a collapsed track's plain-title summary into a compact overview:
+  // icon, title, the section's own one-line description, a live
+  // "X of N completed" count with a slim bar, and an expand chevron. The
+  // description and counts are read from the section's existing content
+  // and progress widget, so no markdown changes are needed.
+  function enhanceTrackSummary(details, summary, label) {
+    ensureTrackSummaryStyles();
+
+    let description = null;
+    let child = summary.nextSibling;
+    while (child) {
+      if (child.nodeType === Node.ELEMENT_NODE) {
+        if (child.tagName === "P") {
+          description = child;
+        }
+        break;
+      }
+      child = child.nextSibling;
+    }
+
+    const widget = details.querySelector(".moose-training-progress");
+    let items = null;
+    if (widget) {
+      try {
+        items = JSON.parse(atob(widget.dataset.items));
+      } catch (error) {
+        items = null;
+      }
+    }
+
+    summary.textContent = "";
+    summary.className = "moose-training-track-summary";
+    summary.style.fontWeight = "";
+
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.alignItems = "center";
+    row.style.gap = "14px";
+
+    const icon = document.createElement("span");
+    icon.className = "moose-training-track-icon";
+    icon.style.display = "flex";
+    icon.style.alignItems = "center";
+    icon.style.justifyContent = "center";
+    icon.style.flexShrink = "0";
+    icon.style.width = "40px";
+    icon.style.height = "40px";
+    icon.style.borderRadius = "8px";
+    icon.style.background = "#e3f2fd";
+    icon.style.color = "#1565c0";
+    icon.innerHTML = svgIcon(TRACK_ICONS[label], 22);
+
+    const body = document.createElement("div");
+    body.style.flex = "1";
+    body.style.minWidth = "0";
+
+    const titleRow = document.createElement("div");
+    titleRow.style.display = "flex";
+    titleRow.style.justifyContent = "space-between";
+    titleRow.style.alignItems = "baseline";
+    titleRow.style.gap = "12px";
+
+    const title = document.createElement("span");
+    title.className = "moose-training-track-title";
+    title.style.fontWeight = "600";
+    title.textContent = label;
+
+    const count = document.createElement("span");
+    count.className = "moose-training-track-count";
+    count.style.fontSize = "0.85em";
+    count.style.color = "#757575";
+    count.style.whiteSpace = "nowrap";
+
+    titleRow.appendChild(title);
+    titleRow.appendChild(count);
+    body.appendChild(titleRow);
+
+    if (description) {
+      description.className = "moose-training-track-description";
+      description.style.margin = "2px 0 6px";
+      description.style.fontSize = "0.9em";
+      description.style.color = "#616161";
+      body.appendChild(description);
+    }
+
+    const track = document.createElement("div");
+    track.style.height = "3px";
+    track.style.borderRadius = "2px";
+    track.style.background = "#e0e0e0";
+    const fill = document.createElement("div");
+    fill.className = "moose-training-track-bar";
+    fill.style.height = "3px";
+    fill.style.borderRadius = "2px";
+    fill.style.background = "#26a69a";
+    fill.style.width = "0%";
+    track.appendChild(fill);
+    body.appendChild(track);
+
+    const chevron = document.createElement("span");
+    chevron.className = "moose-training-track-chevron";
+    chevron.style.flexShrink = "0";
+    chevron.style.color = "#757575";
+    chevron.innerHTML = svgIcon('<polyline points="6,9 12,15 18,9"/>', 22);
+
+    row.appendChild(icon);
+    row.appendChild(body);
+    row.appendChild(chevron);
+    summary.appendChild(row);
+
+    function update() {
+      if (!items || items.length === 0) {
+        count.textContent = "";
+        track.style.display = "none";
+        return;
+      }
+      const completed = items.filter(function (checkId) {
+        return localStorage.getItem(completionKey(checkId)) !== null;
+      }).length;
+      count.textContent = completed + " of " + items.length + " completed";
+      fill.style.width = Math.round((100 * completed) / items.length) + "%";
+    }
+
+    update();
+    document.addEventListener("moose-training-progress-changed", update);
   }
 
   function completionKey(checkId) {
