@@ -4,19 +4,11 @@
 
 ## Learning objectives
 
-This exercise's real learning objectives have not been written yet. Once
-built, this section will list what a learner should be able to do after
-completing it (matching the format used throughout the Heat Transfer
-module's exercises).
+This exercise's real learning objectives have not been written yet.
 
 ## Problem
 
-This exercise's physics problem has not been written yet. This page is a
-structural placeholder: its guided-exercise sequence below is real and
-functional (four substeps, each with its own check), but the checks
-currently accept the shared development unlock code rather than
-validating a specific answer, since no real problem or input file exists
-yet for this exercise.
+This exercise's physics problem has not been written yet.
 
 ## Guided exercise
 
