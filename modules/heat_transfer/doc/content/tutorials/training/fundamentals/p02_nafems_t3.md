@@ -15,18 +15,15 @@ After completing this exercise, you should be able to:
 
 ## A note on this exercise's reference value
 
-Unlike every other exercise in this module, this one is NOT derived by
-this training -- it reproduces a real, published benchmark from "The
-Standard NAFEMS Benchmarks" (NAFEMS, 1990), commonly known simply as
-"T3." The target value (36.60) is the benchmark's own official reference
-solution, not something computed for this exercise. See
-`gold/PROVENANCE.md` for the full specification, a real discrepancy found
-across independently-published sources (two different sources disagree
-on whether the target time is 32 or 36 seconds -- this exercise follows
-MOOSE's own stated convention of 32), and why this exercise's tolerance
-is deliberately wide: MOOSE's own published verification results for
-this exact benchmark range from -1.9% to +10.1% from the target,
-depending on mesh and element choice.
+Unlike every other exercise in this module, this one is NOT derived by this
+training. It reproduces a published benchmark from "The Standard NAFEMS
+Benchmarks" (NAFEMS, 1990), commonly known as "T3". The target value, 36.60,
+is the benchmark's own reference solution at 32 seconds. The check in
+Substep 1 grades what MOOSE computes for the input as given, 36.89, which is
+0.8 percent above the target. MOOSE's own published verification of this
+benchmark reports results from 1.9 percent below to 10.1 percent above the
+target, depending on mesh and element choice. See `gold/PROVENANCE.md` for
+the specification.
 
 ## The problem
 
@@ -49,17 +46,20 @@ optionally space) rather than a single fixed number.
 !training! substep id=p02-substep-1 title='Run the benchmark as specified' requires='heat-transfer-p02-substep01'
 
 Run `p02_start.i` as given. Record the temperature at `x=0.08 m` at the
-end of the simulation.
+end of the simulation, and work out how far it is from the target of 36.60.
 
-!training check id=heat-transfer-p02-substep01 question='Enter the computed temperature, in degrees, at the benchmarks target location and time.' answer=36.60 tolerance=2.0 reveal=p02_nafems_t3_answer.html
+!training check id=heat-transfer-p02-substep01 question='Enter the computed temperature, in degrees, at the benchmarks target location and time.' answer=36.8931 tolerance=0.01 reveal=p02_nafems_t3_answer.html
 
 !training-end!
 
 !training! substep id=p02-substep-2 title='Refine the mesh' requires='heat-transfer-p02-substep02'
 
-MOOSE's own published verification of this benchmark shows the result
-getting closer to the target as the mesh is refined. Make a copy with
-`nx = 20` (double the original) and compare your result to Substep 1's.
+Make a copy with `nx = 20` (double the original) and compare your result
+to Substep 1's. Refining the mesh alone does not bring the result steadily
+closer to 36.60. With `dt = 1` it moves from 36.89 to 36.29, and to 36.15
+with `nx = 40`. What remains is time-stepping error. Refining the mesh and
+the time step together approaches the target: 40 quadratic elements with
+`dt = 0.0625` give 36.57.
 
 !training placeholder-check id=heat-transfer-p02-substep02 question='Confirm whether refining the mesh moved your result closer to 36.60, then enter the development unlock code to continue.'
 
@@ -68,7 +68,9 @@ getting closer to the target as the mesh is refined. Make a copy with
 !training! substep id=p02-substep-3 title='Compare linear and quadratic elements' requires='heat-transfer-p02-substep03'
 
 Make a copy of the original (`nx = 10`) case with the `[Variables]`
-block's `T` set to `order = SECOND`. MOOSE's own published results for
+block's `T` set to `order = SECOND` and with `elem_type = QUAD9` added to
+the mesh generator. A second-order variable needs second-order elements.
+MOOSE's own published results for
 this benchmark show quadratic elements performing differently than
 linear ones even at the same coarse mesh resolution -- sometimes closer
 to the target, sometimes not, depending on the specific problem.

@@ -1,0 +1,27 @@
+[Tests]
+  issues = '#00000'
+  design = 'tutorials/training/fundamentals/p02_nafems_t3.md'
+  [p02]
+    requirement = 'The heat-transfer training shall solve the NAFEMS T3 transient conduction benchmark '
+    [nx10]
+      type = CSVDiff
+      input = p02_start.i
+      csvdiff = p02_start_out.csv
+      detail = 'with 10 linear elements, '
+    []
+    [nx20]
+      type = CSVDiff
+      input = p02_start.i
+      cli_args = 'Mesh/bar/nx=20 Outputs/file_base=p02_nx20_out'
+      csvdiff = p02_nx20_out.csv
+      detail = 'with 20 linear elements, '
+    []
+    [quad9]
+      type = CSVDiff
+      input = p02_start.i
+      cli_args = 'Mesh/bar/elem_type=QUAD9 Variables/T/order=SECOND Outputs/file_base=p02_quad9_out'
+      csvdiff = p02_quad9_out.csv
+      detail = 'and with 10 quadratic elements.'
+    []
+  []
+[]

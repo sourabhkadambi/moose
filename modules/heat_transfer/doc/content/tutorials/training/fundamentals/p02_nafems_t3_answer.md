@@ -30,16 +30,16 @@ MOOSE's own published verification results for this exact benchmark:
 | Linear (EDGE2) | 40.3 (+10.1%) | 36.9 (+0.8%) |
 | Quadratic (EDGE3) | 35.9 (-1.9%) | 36.1 (-1.4%) |
 
-See `gold/PROVENANCE.md` for the full specification and a discrepancy
-found across independently-published sources regarding this benchmark's
-exact target time (32 vs. 36 seconds).
+For the training input (10 linear elements, `dt = 1`) MOOSE gives 36.8931.
+With 20 linear elements it gives 36.2880, and with 10 quadratic elements
+36.0940. See `gold/PROVENANCE.md` for the full specification.
 
 ## If your numbers don't match
 
-This benchmark is well-known to be sensitive to mesh and element choice
--- a result anywhere in the range shown in the table above (roughly 36 to
-40) is consistent with a correctly-implemented input file, not a sign of
-error. A result wildly outside this range (for example, negative, or far
+The check in Substep 1 expects MOOSE's value for the input exactly as
+given. This benchmark is sensitive to mesh and element choice, so other
+choices give results anywhere in the range shown in the table above
+(roughly 36 to 40). A result wildly outside this range (for example, negative, or far
 above 100) would suggest an actual problem with the input file, most
 likely the `FunctionDirichletBC` setup.
 
