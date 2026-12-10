@@ -4,7 +4,9 @@
     dim = 2
     nx = 20
     ny = 4
+    xmin = 0
     xmax = 0.1
+    ymin = 0
     ymax = 0.02
   []
 []

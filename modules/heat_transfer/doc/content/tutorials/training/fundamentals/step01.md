@@ -146,7 +146,7 @@ Both give the sampled temperatures 300, 325, 350, 375 and 400.
 ### Substep 2: Lengthen the bar
 
 1. Copy `step01_working.i` to `step01_long.i`. Keep `step01_working.i` for Substep 3.
-2. In `[Mesh]`, make the bar twice as long, 0.2, and keep the size of the elements unchanged.
+2. In `[Mesh]`, make the bar twice as long, so that it extends from 0 to 0.2 in `x`, and keep the size of the elements unchanged.
 3. Leave everything else as it is. The five sampling points stay where they are, between 0 and 0.1.
 4. Before running, predict the five sampled temperatures and the value of `num_elements`.
 5. Run the simulation and upload the generated CSV file.
@@ -155,9 +155,11 @@ Both give the sampled temperatures 300, 325, 350, 375 and 400.
 
 #### MOOSE system
 
-In `GeneratedMeshGenerator`, `xmax` is the length of the bar in `x` and `nx` is
-the number of elements along `x`. The element length is the bar length divided
-by `nx`, so a bar of twice the length needs twice as many elements to keep the
+The mesh extends from `xmin` to `xmax` in `x` and from `ymin` to `ymax` in `y`.
+The bar starts at `xmin`, which is 0, so its length is the value of `xmax`,
+0.1 in the starting input. The value 0.02 of `ymax` is the height of the bar
+and does not change. `nx` is the number of elements along `x`. The element
+length is the bar length divided by `nx`, so a bar of twice the length needs twice as many elements to keep the
 same element size. The `num_elements` column reports the element count of the
 mesh that MOOSE built.
 
@@ -182,7 +184,9 @@ Two parameters change in the `[Mesh]` block:
     dim = 2
     nx = 40
     ny = 4
+    xmin = 0
     xmax = 0.2
+    ymin = 0
     ymax = 0.02
   []
 []
