@@ -34,14 +34,29 @@ The analytic reference profile at `end_time = 500`:
 See `gold/PROVENANCE.md` for the full series formula, its truncation
 verification, and the convergence table referenced in Substep 2.
 
-## Why the checks above use a wide tolerance, same as Step 4
+## Comparing MOOSE with the analytic reference
 
-Even though this exercise's REFERENCE value comes from a rigorous
-analytic solution (a stronger basis than Step 4's own numerical solver),
-the CHECK still compares against your own MOOSE run's numerical output,
-which still depends on MOOSE's actual time-integration scheme. That
-uncertainty doesn't go away just because the reference is better -- it's
-a property of what you're comparing TO your reference, not of the
-reference itself.
+The checks grade MOOSE's own output, to within 0.01 K. The comparison with
+the analytic solution is the point of the exercise. All MOOSE values below
+are for the 20-element mesh of the reference input.
+
+Midpoint temperature at `end_time = 2000`:
+
+| `dt` | MOOSE | Analytic | Difference |
+| -: | -: | -: | -: |
+| 1000 | 344.7456 | 349.5422 | -4.797 |
+| 100 | 349.2314 | 349.5422 | -0.311 |
+| 10 | 349.5177 | 349.5422 | -0.0245 |
+
+The error falls by a factor of 15 and then 13 for each tenfold reduction in
+`dt`, close to the factor of 10 expected of a first-order method.
+
+Profile at `end_time = 500`:
+
+| x | Analytic | MOOSE, `dt = 100` | MOOSE, `dt = 10` |
+| -: | -: | -: | -: |
+| 0.025 | 312.1195 | 311.0293 | 311.9776 |
+| 0.050 | 331.4611 | 328.9227 | 331.1899 |
+| 0.075 | 361.6617 | 358.9990 | 361.4186 |
 
 !content pagination previous=tutorials/training/fundamentals/g01_analytic_transient.md next=tutorials/training/fundamentals/g02_convergence.md

@@ -88,6 +88,7 @@
   type = Transient
   dt = 100
   end_time = 2000
+  nl_abs_tol = 1e-8
 []
 
 [Outputs]

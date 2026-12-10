@@ -1,0 +1,48 @@
+[Tests]
+  issues = '#00000'
+  design = 'tutorials/training/fundamentals/step04.md'
+  [step04]
+    requirement = 'The heat-transfer training shall provide reference solutions for transient conduction in a bar '
+    [t2000]
+      type = CSVDiff
+      input = step04_solution.i
+      csvdiff = step04_solution_out.csv
+      detail = 'at the baseline end time, '
+    []
+    [t20000]
+      type = CSVDiff
+      input = step04_solution.i
+      cli_args = 'Executioner/end_time=20000 Outputs/file_base=step04_t20000_out'
+      csvdiff = step04_t20000_out.csv
+      detail = 'at an end time long enough to reach steady state, '
+    []
+    [t1000]
+      type = CSVDiff
+      input = step04_solution.i
+      cli_args = 'Executioner/end_time=1000 Outputs/file_base=step04_t1000_out'
+      csvdiff = step04_t1000_out.csv
+      detail = 'at the end time used for the full-profile check, '
+    []
+    [dt1000]
+      type = CSVDiff
+      input = step04_solution.i
+      cli_args = 'Executioner/dt=1000 Outputs/file_base=step04_dt1000_out'
+      csvdiff = step04_dt1000_out.csv
+      detail = 'with a larger time step, '
+    []
+    [dt10]
+      type = CSVDiff
+      input = step04_solution.i
+      cli_args = 'Executioner/dt=10 Outputs/file_base=step04_dt10_out'
+      csvdiff = step04_dt10_out.csv
+      detail = 'with a smaller time step, '
+    []
+    [g01_t500]
+      type = CSVDiff
+      input = step04_solution.i
+      cli_args = 'Executioner/end_time=500 Outputs/file_base=g01_t500_out'
+      csvdiff = g01_t500_out.csv
+      detail = 'and at the end time compared against the analytic solution in exercise G1.'
+    []
+  []
+[]

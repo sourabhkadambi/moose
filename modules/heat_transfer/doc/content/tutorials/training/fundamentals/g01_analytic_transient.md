@@ -15,20 +15,11 @@ After completing this exercise, you should be able to:
 
 ## A note on this exercise's reference values
 
-This exercise's reference values come from a classical, closed-form
-analytic series solution for this exact problem (a standard result in
-introductory heat transfer texts), not from running MOOSE or from Step
-4's own numerical solver. This is a genuinely stronger category of
-confidence than Step 4's values. As an independent cross-check (not
-just a formality): this analytic solution's value at the same point and
-time as Step 4 Substep 1 agrees with Step 4's own Backward-Euler
-estimate to within 0.31 K -- evidence that Step 4's scheme assumption was
-reasonable, even though it was never confirmed directly against MOOSE.
-The one uncertainty this exercise still carries is the same as Step 4's:
-your own MOOSE run's exact numeric output still depends on MOOSE's
-actual default time-integration scheme, which is why the checks below
-use the same wide tolerance as Step 4. See `gold/PROVENANCE.md` for the
-full derivation, including the series formula itself.
+The reference in this exercise is a classical closed-form series solution, a
+standard result in heat transfer texts, not a numerical result. The checks
+below grade what MOOSE computes. The exercise is to compare that with the
+analytic reference and to explain the difference, which is time-stepping
+error. See `gold/PROVENANCE.md` for the series and how it was evaluated.
 
 ## The problem
 
@@ -61,7 +52,7 @@ The analytic solution's value at this same point and time is 349.5422 K
 than just observing the transient response in isolation the way Step 4
 did.
 
-!training check id=heat-transfer-g01-substep01 question='Enter your computed midpoint temperature, in K, at an end time of 2000 seconds.' answer=349.5422 tolerance=2.0 reveal=g01_analytic_transient_answer.html
+!training check id=heat-transfer-g01-substep01 question='Enter your computed midpoint temperature, in K, at an end time of 2000 seconds.' answer=349.2314 tolerance=0.01 reveal=g01_analytic_transient_answer.html
 
 !training-end!
 
@@ -84,9 +75,11 @@ a genuine problem with the input file.
 
 Make a new copy with `end_time = 500` (a genuinely new time, not used in
 Step 4), keeping `dt = 100`, and record the full five-point temperature
-profile.
+profile. The analytic profile at this time is 300, 312.1195, 331.4611,
+361.6617, 400. With only five time steps, MOOSE's values are lower by up to
+2.7 K. Compare the two before you upload your file.
 
-!training csv-check id=heat-transfer-g01-substep03 gold=modules/heat_transfer/tutorials/training/fundamentals/g01/gold/g01_t500_out.csv absolute_tolerance=2.0 relative_tolerance=1e-8 reveal=g01_analytic_transient_answer.html
+!training csv-check id=heat-transfer-g01-substep03 gold=modules/heat_transfer/tutorials/training/fundamentals/step04/gold/g01_t500_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=g01_analytic_transient_answer.html
 
 !training-end!
 

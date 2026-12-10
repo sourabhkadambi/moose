@@ -40,40 +40,28 @@ with a chosen `dt` and `end_time`.
 
 !listing modules/heat_transfer/tutorials/training/fundamentals/step04/step04_solution.i caption=Reference Step 4 solution, end time 2000.
 
-## Reference values, and why this step's tolerance is wider than Steps 1-3
+## Reference values
 
-This exercise's checks now use real reference values, produced by an
-independent transient finite-element solver (not MOOSE itself) using the
-same mesh, material properties, and boundary/initial conditions as this
-input file. See `gold/PROVENANCE.md` for the full derivation. Unlike
-Steps 1-3's exactness arguments, this step's answer at any specific
-finite time genuinely depends on which time-integration scheme MOOSE
-actually uses by default (assumed here to be Backward Euler, not
-independently confirmed) -- which is why Substep 1's tolerance (2 K) is
-much wider than elsewhere in this module.
+The values below are MOOSE output for the reference input, with `dt = 100`
+unless stated otherwise.
 
 - At `end_time = 2000` (Substep 1): midpoint 349.2314 K.
-- At `end_time = 20000` (Substep 2): midpoint 350.0000 K (the exact
-  steady-state value -- this check is tight, 0.5 K, since a long enough
-  run should approach the steady state regardless of which reasonable
-  time-integration scheme was actually used).
-- Substep 3's three `dt` values should show the midpoint CONVERGING
-  toward Substep 1's answer as `dt` shrinks (1000 -> 344.75, 100 ->
-  349.23, 10 -> 349.52) -- this stays an ungraded, qualitative
-  comparison, since the pedagogical point is the convergence pattern
-  itself, not a single target number.
+- At `end_time = 20000` (Substep 2): midpoint 350.0000 K, the steady-state
+  value.
+- Substep 3, midpoint at `end_time = 2000`: 344.7456 K with `dt = 1000`,
+  349.2314 K with `dt = 100` and 349.5177 K with `dt = 10`. The values
+  converge as `dt` shrinks. The exact value, from the analytic solution used
+  in G1, is 349.5422 K.
 - At `end_time = 1000` (Substep 4, full profile): 300.0000, 320.0806,
   342.9978, 370.0164, 400.0000.
 
-If your own results fall well outside these values -- not just slightly
-outside the built-in tolerance, but qualitatively different (for example,
-a profile that is still a straight line, or a midpoint value outside the
-300-350 K range entirely) -- that points to an error in the input file
-(check `HeatConductionTimeDerivative`'s parameter names against your
-installed MOOSE version first) rather than this derivation being wrong.
-G1, later in the graduate track, compares this step's approach against an
-independent, rigorous analytic solution for the same problem, which
-agrees with these values to within 0.31 K -- further evidence these
-numbers are reasonable.
+If your results are qualitatively different, for example a profile that is
+still a straight line, check that the time-derivative kernel is present and
+that the executioner type is `Transient`.
+
+The long run in Substep 2 relies on the `nl_abs_tol = 1e-8` line in the
+`[Executioner]` block. Near steady state the residual reaches round-off
+level, the default relative tolerance can no longer be met, and without an
+absolute tolerance MOOSE cuts the time step repeatedly and stops.
 
 !content pagination previous=tutorials/training/fundamentals/step04.md next=tutorials/training/fundamentals/step05.md
