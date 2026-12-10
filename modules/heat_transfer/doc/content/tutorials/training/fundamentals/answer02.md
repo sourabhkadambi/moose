@@ -77,16 +77,11 @@ direct, checkable statement of steady-state energy conservation. For the
 baseline case, `q_left` should report a magnitude of 10000 W/m^2, matching
 the imposed `NeumannBC` value exactly.
 
-## A note on how these values were derived
+## How these values were obtained
 
-The expected values on this page and in the exercise's checks were derived
-analytically from the governing equation, not produced by running MOOSE
-in the environment that assembled this exercise. See
-`step02/gold/PROVENANCE.md` in the package for the full derivation and the
-specific conditions under which this kind of analytic shortcut is valid.
-If you find a discrepancy between these values and an actual MOOSE run of
-the input files above, trust the MOOSE run and report the discrepancy —
-it would mean either this page's derivation or the input file itself has
-an error that is worth tracking down.
+The expected values on this page were derived analytically from the governing
+equation, and they agree with MOOSE output for the reference input. The gold
+files used by the exercise's checks are MOOSE output. See
+`step02/gold/PROVENANCE.md` for the derivation.
 
 !content pagination previous=tutorials/training/fundamentals/step02.md next=tutorials/training/fundamentals/step03.md

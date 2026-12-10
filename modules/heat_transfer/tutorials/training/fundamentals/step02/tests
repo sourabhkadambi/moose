@@ -1,0 +1,41 @@
+[Tests]
+  issues = '#00000'
+  design = 'tutorials/training/fundamentals/step02.md'
+  [step02]
+    requirement = 'The heat-transfer training shall provide reference solutions for steady conduction driven by a prescribed boundary heat flux '
+    [flux10000]
+      type = CSVDiff
+      input = step02_solution.i
+      csvdiff = step02_solution_out.csv
+      detail = 'at the baseline flux, '
+    []
+    [flux5000]
+      type = CSVDiff
+      input = step02_solution.i
+      cli_args = 'BCs/right/value=5000 Outputs/file_base=step02_flux5000_out'
+      csvdiff = step02_flux5000_out.csv
+      detail = 'at a lower flux, '
+    []
+    [flux15000]
+      type = CSVDiff
+      input = step02_solution.i
+      cli_args = 'BCs/right/value=15000 Outputs/file_base=step02_flux15000_out'
+      csvdiff = step02_flux15000_out.csv
+      detail = 'at a higher flux, '
+    []
+    [flux0]
+      type = CSVDiff
+      input = step02_solution.i
+      cli_args = 'BCs/right/value=0 Outputs/file_base=step02_flux0_out'
+      csvdiff = step02_flux0_out.csv
+      detail = 'with an insulated boundary, '
+    []
+    [flux8000]
+      type = CSVDiff
+      input = step02_solution.i
+      cli_args = 'BCs/right/value=8000 Outputs/file_base=step02_flux8000_out'
+      csvdiff = step02_flux8000_out.csv
+      detail = 'and at the flux used for the full-profile check.'
+    []
+  []
+[]

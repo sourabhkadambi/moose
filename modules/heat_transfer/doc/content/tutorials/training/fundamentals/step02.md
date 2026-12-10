@@ -69,7 +69,7 @@ end now driven by a flux instead of a fixed temperature.
 
 Run your modified input and select the resulting CSV file.
 
-!training csv-check id=heat-transfer-step02-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/step01/gold/step01_solution_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer02.html
+!training csv-check id=heat-transfer-step02-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/step02/gold/step02_solution_out.csv columns='T_x000 T_x025 T_x050 T_x075 T_x100' absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer02.html
 
 Because there is no volumetric source anywhere in this bar, the heat flux
 is the same constant value everywhere along its length — whatever flux
@@ -131,7 +131,7 @@ Set the right-boundary `NeumannBC` value to 8000 — a value not used in any
 previous substep — and validate the complete five-point temperature
 profile, not just the midpoint.
 
-!training csv-check id=heat-transfer-step02-substep04 gold=modules/heat_transfer/tutorials/training/fundamentals/step02/gold/step02_flux8000_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer02.html
+!training csv-check id=heat-transfer-step02-substep04 gold=modules/heat_transfer/tutorials/training/fundamentals/step02/gold/step02_flux8000_out.csv columns='T_x000 T_x025 T_x050 T_x075 T_x100' absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer02.html
 
 !training-end!
 
