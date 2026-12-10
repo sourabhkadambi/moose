@@ -195,6 +195,39 @@
     sequence.appendChild(introduction);
     sequence.appendChild(completion);
 
+    const resetExercise = document.createElement("button");
+    resetExercise.type = "button";
+    resetExercise.className = "btn-flat moose-training-sequence-reset";
+    resetExercise.textContent = "Reset this exercise";
+    resetExercise.style.display = "none";
+    resetExercise.addEventListener("click", function () {
+      const confirmed = window.confirm(
+        "Reset the saved progress of this exercise in this browser?"
+      );
+      if (!confirmed) {
+        return;
+      }
+      steps.forEach(function (step) {
+        step.requirements.forEach(function (checkId) {
+          localStorage.removeItem(completionKey(checkId));
+        });
+      });
+      localStorage.removeItem(completionKey(completionId));
+      if (legacyFirst) {
+        localStorage.removeItem(completionKey(legacyFirst));
+      }
+      localStorage.removeItem(sequenceActiveKey(sequenceId));
+      try {
+        window.location.hash = "";
+        window.location.reload();
+      } catch (error) {
+        document.dispatchEvent(
+          new CustomEvent("moose-training-progress-changed")
+        );
+      }
+    });
+    sequence.appendChild(resetExercise);
+
     const metadata = {
       sequenceId: sequenceId,
       legacyFirst: legacyFirst,
@@ -338,6 +371,8 @@
 
       introduction.hidden = activeIndex !== null || overallComplete;
       completion.hidden = !overallComplete || activeIndex !== null;
+      resetExercise.style.display =
+        completedCount > 0 || overallComplete ? "inline-block" : "none";
     }
 
     begin.addEventListener("click", function () {
