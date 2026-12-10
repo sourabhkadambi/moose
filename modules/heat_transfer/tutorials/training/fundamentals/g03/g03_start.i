@@ -19,6 +19,10 @@
     type = ParsedFunction
     expression = '888264.3961 * sin(47.123890 * x)'
   []
+  [exact_fn]
+    type = ParsedFunction
+    expression = '300 + 50*x/0.1 + 40*sin(1.5*pi*x/0.1)'
+  []
 []
 
 [Kernels]
@@ -80,6 +84,11 @@
     type = PointValue
     variable = T
     point = '0.100 0.010 0'
+  []
+  [l2_error]
+    type = ElementL2Error
+    variable = T
+    function = exact_fn
   []
 []
 

@@ -7,7 +7,14 @@
       type = CSVDiff
       input = g03_start.i
       csvdiff = g03_start_out.csv
-      detail = 'on the mesh given in the exercise.'
+      detail = 'on the mesh given in the exercise, '
+    []
+    [nx40]
+      type = CSVDiff
+      input = g03_start.i
+      cli_args = 'Mesh/bar/nx=40 Outputs/file_base=g03_nx40_out'
+      csvdiff = g03_nx40_out.csv
+      detail = 'and on a mesh refined once.'
     []
   []
 []
