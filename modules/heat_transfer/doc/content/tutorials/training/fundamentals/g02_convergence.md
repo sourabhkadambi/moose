@@ -51,28 +51,63 @@ refined, do not, and they are the result that matters in this exercise.
 
 ## Guided exercise
 
+Each substep has one check. The hint can be opened at any time. The solution for
+a substep opens after its check is passed.
+
 !training sequence id=heat-transfer-g02 title='G2 progress' completion=heat-transfer-g02-complete next=g03_mms.html next_label='Continue to G3'
 
 !training! substep id=g02-substep-1 title='Baseline: linear elements' requires='heat-transfer-g02-substep01'
 
-Run `g02_start.i` as given (`nx = 10`, linear elements). Record the
-`l2_error` postprocessor's value.
+Run `g02_start.i` as given (`nx = 10`, linear elements) and find the
+`l2_error` value in the CSV file.
 
-!training check id=heat-transfer-g02-substep01 question='Enter the computed l2_error value.' answer=0.0259280 tolerance=0.0003 reveal=g02_convergence_answer.html
+Upload the CSV file of this run.
+
+!style! class=moose-training-hint
+
+The input runs as given. The quantity that matters here is the `l2_error`
+column, not the temperatures at the sample points.
+
+!style-end!
+
+!training csv-check id=heat-transfer-g02-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/g02/gold/g02_start_out.csv columns='l2_error' absolute_tolerance=0 relative_tolerance=0.001
+
+!style! class=moose-training-solution
+
+`l2_error` is 0.0259280 with 10 linear elements.
+
+!style-end!
 
 !training-end!
 
-!training! substep id=g02-substep-2 title='Refine the mesh' requires='heat-transfer-g02-substep02-n20 heat-transfer-g02-substep02-n40'
+!training! substep id=g02-substep-2 title='Refine the mesh' requires='heat-transfer-g02-substep02'
 
 Make two more copies with `nx = 20` and `nx = 40` (keeping linear
 elements). The L2 error should shrink by roughly a factor of 4 each time
-the mesh is refined by a factor of 2 -- this is the signature of
+the mesh is refined by a factor of 2. This is the signature of
 second-order (`O(h^2)`) spatial accuracy, the expected rate for linear
 elements.
 
-!training check id=heat-transfer-g02-substep02-n20 question='Enter the l2_error value at a mesh resolution of nx 20.' answer=0.00649712 tolerance=0.00007
+Upload the CSV file of the run with `nx = 40`.
 
-!training check id=heat-transfer-g02-substep02-n40 question='Enter the l2_error value at a mesh resolution of nx 40.' answer=0.00162523 tolerance=0.00002
+!style! class=moose-training-hint
+
+Halving the element size should cut the error of linear elements by about
+four. Divide each error by the next one to see the ratio.
+
+!style-end!
+
+!training csv-check id=heat-transfer-g02-substep02 gold=modules/heat_transfer/tutorials/training/fundamentals/g02/gold/g02_nx40_out.csv columns='l2_error' absolute_tolerance=0 relative_tolerance=0.001
+
+!style! class=moose-training-solution
+
+| `nx` | `l2_error` | Ratio to the next finer mesh |
+| -: | -: | -: |
+| 10 | 0.0259280 | 3.99 |
+| 20 | 0.00649712 | 4.00 |
+| 40 | 0.00162523 | |
+
+!style-end!
 
 !training-end!
 
@@ -80,24 +115,58 @@ elements.
 
 Make a new copy of the ORIGINAL `nx = 10` case, this time setting the
 `[Variables]` block's `order` to `SECOND` instead of `FIRST` and adding
-`elem_type = QUAD9` to the mesh generator. A second-order variable needs
-second-order elements. With the default four-node elements MOOSE stops with
-an error. Compare the
-resulting `l2_error` against Substep 1's linear result at the same mesh
-resolution.
+`elem_type = QUAD9` to the mesh generator. Compare the resulting `l2_error`
+against Substep 1's linear result at the same mesh resolution.
 
-!training check id=heat-transfer-g02-substep03 question='Enter the l2_error value for a mesh resolution of nx 10 with quadratic elements.' answer=0.000471033 tolerance=0.000005 reveal=g02_convergence_answer.html
+Upload the CSV file of this run.
+
+!style! class=moose-training-hint
+
+A second-order variable needs second-order elements, so both changes are
+required. If MOOSE stops with an error saying that the finite element only
+supports order 1 on `QUAD4` elements, the mesh still has four-node elements.
+
+!style-end!
+
+!training csv-check id=heat-transfer-g02-substep03 gold=modules/heat_transfer/tutorials/training/fundamentals/g02/gold/g02_quad9_nx10_out.csv columns='l2_error' absolute_tolerance=0 relative_tolerance=0.001
+
+!style! class=moose-training-solution
+
+`l2_error` is 0.000471033 with 10 quadratic elements, 55 times smaller than
+with 10 linear elements.
+
+!style-end!
 
 !training-end!
 
 !training! substep id=g02-substep-4 title='Refine the quadratic mesh too' requires='heat-transfer-g02-substep04'
 
 Make one more copy with quadratic elements, this time at `nx = 20`. The
-error should shrink by roughly a factor of 8 this time (not 4) -- the
+error should shrink by roughly a factor of 8 this time (not 4). This is the
 signature of third-order (`O(h^3)`) accuracy, one full order better than
 linear elements, for the same mesh refinement.
 
-!training check id=heat-transfer-g02-substep04 question='Enter the l2_error value for a mesh resolution of nx 20 with quadratic elements.' answer=0.0000589459 tolerance=0.0000006
+Upload the CSV file of this run.
+
+!style! class=moose-training-hint
+
+Keep both the `SECOND` order and the `QUAD9` element type from Substep 3, and
+change only `nx`.
+
+!style-end!
+
+!training csv-check id=heat-transfer-g02-substep04 gold=modules/heat_transfer/tutorials/training/fundamentals/g02/gold/g02_quad9_nx20_out.csv columns='l2_error' absolute_tolerance=0 relative_tolerance=0.001
+
+!style! class=moose-training-solution
+
+`l2_error` is 0.0000589459 with 20 quadratic elements, 7.99 times smaller
+than with 10.
+
+The values in this exercise are for the two-dimensional mesh in
+`g02_start.i`. The error norm is an integral over the whole domain, so
+changing `ymax` changes it. The convergence ratios do not change.
+
+!style-end!
 
 !training-end!
 
