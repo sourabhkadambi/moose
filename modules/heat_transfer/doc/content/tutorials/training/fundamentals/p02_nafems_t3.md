@@ -41,6 +41,9 @@ optionally space) rather than a single fixed number.
 
 ## Guided exercise
 
+Each substep has one check. The hint can be opened at any time. The solution for
+a substep opens after its check is passed.
+
 !training sequence id=heat-transfer-p02 title='P2 progress' completion=heat-transfer-p02-complete next=p03_convection_radiation.html next_label='Continue to P3'
 
 !training! substep id=p02-substep-1 title='Run the benchmark as specified' requires='heat-transfer-p02-substep01'
@@ -48,20 +51,57 @@ optionally space) rather than a single fixed number.
 Run `p02_start.i` as given. Record the temperature at `x=0.08 m` at the
 end of the simulation, and work out how far it is from the target of 36.60.
 
-!training check id=heat-transfer-p02-substep01 question='Enter the computed temperature, in degrees, at the benchmarks target location and time.' answer=36.8931 tolerance=0.01 reveal=p02_nafems_t3_answer.html
+Upload the CSV file of this run.
+
+!style! class=moose-training-hint
+
+The input runs as given. The target location is `x = 0.08` and the run ends
+at 32 seconds, so the value you need is `T_x008` in the CSV file.
+
+!style-end!
+
+!training csv-check id=heat-transfer-p02-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/p02/gold/p02_start_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+MOOSE gives 36.8931, which is 0.8 percent above the target of 36.60.
+
+MOOSE's own published verification results for this benchmark:
+
+| Element type | Coarse mesh (5 elements) | Fine mesh (10 elements) |
+| - | -: | -: |
+| Linear | 40.3 (10.1% high) | 36.9 (0.8% high) |
+| Quadratic | 35.9 (1.9% low) | 36.1 (1.4% low) |
+
+!style-end!
 
 !training-end!
 
 !training! substep id=p02-substep-2 title='Refine the mesh' requires='heat-transfer-p02-substep02'
 
 Make a copy with `nx = 20` (double the original) and compare your result
-to Substep 1's. Refining the mesh alone does not bring the result steadily
-closer to 36.60. With `dt = 1` it moves from 36.89 to 36.29, and to 36.15
-with `nx = 40`. What remains is time-stepping error. Refining the mesh and
-the time step together approaches the target: 40 quadratic elements with
-`dt = 0.0625` give 36.57.
+to Substep 1's. Decide whether refining the mesh moved the result closer to
+36.60.
 
-!training placeholder-check id=heat-transfer-p02-substep02 question='Confirm whether refining the mesh moved your result closer to 36.60, then enter the development unlock code to continue.'
+Upload the CSV file of this run.
+
+!style! class=moose-training-hint
+
+Change only `nx`, and keep `dt` at 1.
+
+!style-end!
+
+!training csv-check id=heat-transfer-p02-substep02 gold=modules/heat_transfer/tutorials/training/fundamentals/p02/gold/p02_nx20_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+With `nx = 20` MOOSE gives 36.2880, and with `nx = 40` it gives 36.1529.
+Refining the mesh alone does not bring the result steadily closer to 36.60.
+What remains is time-stepping error. Refining the mesh and the time step
+together approaches the target: 40 quadratic elements with `dt = 0.0625`
+give 36.57.
+
+!style-end!
 
 !training-end!
 
@@ -69,13 +109,28 @@ the time step together approaches the target: 40 quadratic elements with
 
 Make a copy of the original (`nx = 10`) case with the `[Variables]`
 block's `T` set to `order = SECOND` and with `elem_type = QUAD9` added to
-the mesh generator. A second-order variable needs second-order elements.
-MOOSE's own published results for
-this benchmark show quadratic elements performing differently than
-linear ones even at the same coarse mesh resolution -- sometimes closer
-to the target, sometimes not, depending on the specific problem.
+the mesh generator. Compare the result with the linear-element baseline from
+Substep 1.
 
-!training placeholder-check id=heat-transfer-p02-substep03 question='Compare your quadratic-element result to the linear-element baseline from Substep 1, then enter the development unlock code to continue.'
+Upload the CSV file of this run.
+
+!style! class=moose-training-hint
+
+A second-order variable needs second-order elements, so both changes are
+required.
+
+!style-end!
+
+!training csv-check id=heat-transfer-p02-substep03 gold=modules/heat_transfer/tutorials/training/fundamentals/p02/gold/p02_quad9_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+With 10 quadratic elements MOOSE gives 36.0940, matching the 36.1 in MOOSE's
+published results. It is further from the target than the linear result on
+the same mesh, because the linear result benefits from two errors of opposite
+sign that partly cancel.
+
+!style-end!
 
 !training-end!
 
@@ -83,13 +138,28 @@ to the target, sometimes not, depending on the specific problem.
 
 Every other exercise in this module compared against a reference derived
 specifically for that exercise. This one compares against an external,
-independently-published standard that exists regardless of this
+independently published standard that exists regardless of this
 training. Explain why verifying against an external, community-recognized
-benchmark like this one is valuable in a way that an internally-derived
+benchmark like this one is valuable in a way that an internally derived
 reference (like G1's analytic solution) is not, even though both are
 legitimate verification techniques.
 
+!style! class=moose-training-hint
+
+Think about who defined the problem and who else has solved it.
+
+!style-end!
+
 !training placeholder-check id=heat-transfer-p02-substep04 question='Answer the reflection question above, then enter the development unlock code to continue.'
+
+!style! class=moose-training-solution
+
+An external benchmark is defined and solved by others. Agreement with it
+cannot be an artifact of your own derivation, and the result can be compared
+directly with other codes. An internally derived reference shares the
+assumptions of whoever derived it.
+
+!style-end!
 
 !training-end!
 
