@@ -101,7 +101,7 @@ variable, the boundary and the value.
 The value is `k * (T(L) - T(0)) / L`, which is 10 times 100 divided by 0.1,
 or 10000. The profile is 300, 325, 350, 375, 400, and `q_left` reports 10000.
 
-Step 1's `q_x` is -10000 for this same case, and the `NeumannBC` value here is
+In Step 1, with the same conductivity of 10, `q_x` is -10000, and the `NeumannBC` value here is
 10000, with the opposite sign. They describe the same heat flow. `q_x` is the flux in the `+x`
 direction. The `NeumannBC` value is the heat entering the bar through the
 boundary where it is applied, and `q_left` is the heat leaving through the

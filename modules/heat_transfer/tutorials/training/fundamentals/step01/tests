@@ -7,7 +7,7 @@
       type = CSVDiff
       input = step01_solution.i
       csvdiff = step01_solution_out.csv
-      detail = 'for the baseline boundary temperatures, '
+      detail = 'for the baseline model, '
     []
     [function]
       type = CSVDiff
@@ -15,19 +15,12 @@
       csvdiff = step01_solution_function_out.csv
       detail = 'with the boundary temperature supplied by a function, '
     []
-    [right350]
+    [long]
       type = CSVDiff
       input = step01_solution.i
-      cli_args = 'BCs/right/value=350 Outputs/file_base=step01_right350_out'
-      csvdiff = step01_right350_out.csv
-      detail = 'with a lower right-boundary temperature, '
-    []
-    [right450]
-      type = CSVDiff
-      input = step01_solution.i
-      cli_args = 'BCs/right/value=450 Outputs/file_base=step01_right450_out'
-      csvdiff = step01_right450_out.csv
-      detail = 'with a higher right-boundary temperature, '
+      cli_args = 'Mesh/bar/xmax=0.2 Mesh/bar/nx=40 Outputs/file_base=step01_long_out'
+      csvdiff = step01_long_out.csv
+      detail = 'with a bar of twice the length at the same element size, '
     []
     [k20]
       type = CSVDiff
@@ -36,12 +29,11 @@
       csvdiff = step01_k20_out.csv
       detail = 'with a doubled thermal conductivity, '
     []
-    [reversed]
+    [flux]
       type = CSVDiff
-      input = step01_solution.i
-      cli_args = 'BCs/left/value=400 BCs/right/value=300 Outputs/file_base=step01_reversed_out'
-      csvdiff = step01_reversed_out.csv
-      detail = 'and with the boundary temperatures reversed.'
+      input = step01_solution_flux.i
+      csvdiff = step01_solution_flux_out.csv
+      detail = 'and with the heat flux through the right boundary reported.'
     []
   []
 []
