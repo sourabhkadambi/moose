@@ -37,7 +37,7 @@ into three named blocks, one per layer, and each
 Run `p01_start.i` as given and record the full profile (boundary values
 plus both interface temperatures).
 
-!training csv-check id=heat-transfer-p01-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/p01/gold/p01_solution_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=p01_composite_wall_answer.html
+!training csv-check id=heat-transfer-p01-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/p01/gold/p01_start_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=p01_composite_wall_answer.html
 
 !training-end!
 

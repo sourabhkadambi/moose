@@ -1,0 +1,20 @@
+[Tests]
+  issues = '#00000'
+  design = 'tutorials/training/fundamentals/p01_composite_wall.md'
+  [p01]
+    requirement = 'The heat-transfer training shall provide reference solutions for steady conduction through a three-layer wall '
+    [base]
+      type = CSVDiff
+      input = p01_start.i
+      csvdiff = p01_start_out.csv
+      detail = 'with the baseline insulation, '
+    []
+    [k002]
+      type = CSVDiff
+      input = p01_start.i
+      cli_args = 'Materials/k_insulation/thermal_conductivity=0.02 Outputs/file_base=p01_k002_out'
+      csvdiff = p01_k002_out.csv
+      detail = 'and with a lower insulation conductivity.'
+    []
+  []
+[]
