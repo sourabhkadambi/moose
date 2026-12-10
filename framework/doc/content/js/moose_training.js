@@ -3,13 +3,6 @@
 
   const STORAGE_PREFIX = "moose-training-";
 
-  // Shared development unlock code, usable as a bypass on ANY check type
-  // (numeric, CSV, or placeholder) -- not just placeholder checks. Must
-  // match PLACEHOLDER_UNLOCK_CODE in python/MooseDocs/extensions/training.py.
-  // This is a navigation/review convenience only, not a security mechanism
-  // and not a validated physics answer.
-  const PLACEHOLDER_UNLOCK_CODE = "MOOSE-DEV-UNLOCK";
-
   function stripWrapperQuotes(value) {
     let text = String(value || "").trim();
     if (text[0] === "'" || text[0] === '"') {
@@ -29,7 +22,6 @@
     initializeHintsAndSolutions();
     initializeSequences();
     initializeNumericChecks();
-    initializePlaceholderChecks();
     initializeCSVChecks();
     initializeProgressWidgets();
   }
@@ -812,19 +804,6 @@
         function checkAnswer() {
           const entered = input.value.trim();
 
-          if (
-            entered !== "" &&
-            entered.toUpperCase() === PLACEHOLDER_UNLOCK_CODE.toUpperCase()
-          ) {
-            showCompleted(
-              "Unlock code accepted. This substep has been marked " +
-                "complete for navigation purposes only \u2014 no physics " +
-                "answer has been validated here.",
-              true
-            );
-            return;
-          }
-
           const value = Number(entered);
 
           if (entered === "" || !Number.isFinite(value)) {
@@ -855,96 +834,11 @@
       });
   }
 
-  function initializePlaceholderChecks() {
-    document
-      .querySelectorAll(".moose-training-placeholder-check")
-      .forEach(function (widget) {
-        const input = widget.querySelector(
-          ".moose-training-placeholder-answer"
-        );
-        const button = widget.querySelector(
-          ".moose-training-placeholder-submit"
-        );
-        const feedback = widget.querySelector(
-          ".moose-training-placeholder-feedback"
-        );
-        const reveal = widget.querySelector(
-          ".moose-training-placeholder-reveal"
-        );
-        const expectedCode = stripWrapperQuotes(
-          widget.dataset.code || PLACEHOLDER_UNLOCK_CODE
-        );
-        const checkId = widget.dataset.checkId;
-
-        if (!input || !button || !feedback) {
-          console.error(
-            "A placeholder training widget could not be initialized."
-          );
-          return;
-        }
-
-        function showCompleted(message, persist) {
-          feedback.textContent = message;
-          feedback.style.color = "#2e7d32";
-          if (reveal) {
-            reveal.style.display = "inline-block";
-          }
-          if (persist) {
-            markCompleted(checkId);
-          }
-        }
-
-        function showFailure(message) {
-          feedback.textContent = message;
-          feedback.style.color = "#c62828";
-          if (reveal) {
-            reveal.style.display = "none";
-          }
-          clearCompletion(checkId);
-        }
-
-        function checkCode() {
-          const entered = input.value.trim();
-
-          if (entered === "") {
-            showFailure("Enter the development unlock code.");
-            return;
-          }
-
-          if (entered.toUpperCase() === expectedCode.toUpperCase()) {
-            showCompleted(
-              "Unlock code accepted. This substep has been marked " +
-                "complete for navigation purposes only \u2014 no physics " +
-                "answer has been validated here.",
-              true
-            );
-          } else {
-            showFailure("That code was not recognized.");
-          }
-        }
-
-        button.addEventListener("click", checkCode);
-        input.addEventListener("keydown", function (event) {
-          if (event.key === "Enter") {
-            checkCode();
-          }
-        });
-
-        if (localStorage.getItem(completionKey(checkId)) !== null) {
-          showCompleted(
-            "Previously completed (placeholder unlock).",
-            false
-          );
-        }
-      });
-  }
-
   function initializeCSVChecks() {
     document
       .querySelectorAll(".moose-training-csv-check")
       .forEach(function (widget) {
         const upload = widget.querySelector(".moose-training-csv-file");
-        const codeInput = widget.querySelector(".moose-training-csv-code");
         const button = widget.querySelector(".moose-training-csv-submit");
         const feedback = widget.querySelector(
           ".moose-training-csv-feedback"
@@ -1014,24 +908,8 @@
         function checkSelectedFile() {
           results.replaceChildren();
 
-          const enteredCode = codeInput ? codeInput.value.trim() : "";
-          if (
-            enteredCode !== "" &&
-            enteredCode.toUpperCase() === PLACEHOLDER_UNLOCK_CODE.toUpperCase()
-          ) {
-            showCompleted(
-              "Unlock code accepted. This substep has been marked " +
-                "complete for navigation purposes only \u2014 no physics " +
-                "answer has been validated here.",
-              true
-            );
-            return;
-          }
-
           if (!upload.files || upload.files.length === 0) {
-            showFailure(
-              "Select a CSV file, or enter the development unlock code."
-            );
+            showFailure("Select a CSV file.");
             return;
           }
 
