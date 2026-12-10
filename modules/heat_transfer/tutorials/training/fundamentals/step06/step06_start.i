@@ -11,6 +11,7 @@
 
 [Variables]
   [T]
+    initial_condition = 300
   []
 []
 

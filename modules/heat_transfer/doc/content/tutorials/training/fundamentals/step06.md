@@ -10,44 +10,36 @@ After completing this exercise, you should be able to:
 - recognize the resulting nonlinear residual; and
 - inspect nonlinear convergence and solver controls.
 
-## A note on this exercise's checks, and on object-name confidence
+## A note on this exercise's checks
 
-Despite conductivity itself depending on temperature, this problem has an
-exact closed-form solution via the classical Kirchhoff transform (a
-standard technique for exactly this problem class), so this exercise's
-profile checks use real, derived expected values rather than the
-development unlock code — see `gold/PROVENANCE.md` for the full
-derivation. The unlock code still works as a fallback on every check
-below. The nonlinear-iteration-count comparisons mentioned in each
-substep remain ungraded observations, since actual solver iteration
-counts are genuinely implementation-dependent and not something this
-derivation can predict.
+Although conductivity depends on temperature, this problem has an exact
+closed-form solution through the classical Kirchhoff transform, and MOOSE
+output for the reference input agrees with it. See `gold/PROVENANCE.md` for
+the derivation. The nonlinear iteration counts mentioned in the substeps are
+observations and are not graded, because they depend on solver settings.
 
-`DerivativeParsedMaterial`, used below to define conductivity as a formula
-in `T`, is a real MOOSE material type used for exactly this purpose
-(defining a property as a function of a variable, with its exact
-derivative supplied automatically for the Jacobian, which is important for
-Newton's method to converge well). Its exact parameter names
-(`property_name`, `coupled_variables`, `expression`) are this exercise's
-best-effort guess, with similar confidence to Step 5's objects — lower
-than the framework-level objects used in Steps 2-3.
+`DerivativeParsedMaterial`, used below, defines a material property from a
+formula in the temperature variable.
 
 ## Starting input
 
 This is Step 1's exact baseline: 300 K and 400 K fixed boundaries, constant
 conductivity. Since conductivity is constant and there is no source, this
-problem is LINEAR, which is part of why it converges in a single Newton
-iteration if you watch MOOSE's console output while running it.
+problem is LINEAR. With MOOSE's default solver settings it converges in two
+nonlinear iterations, which you can see in the console output.
+
+The temperature variable has `initial_condition = 300`. Keep that line. A
+nonlinear solve starts from the initial condition, and from the default of
+zero the stronger conductivity law used in Substeps 2 to 4 would be negative.
+From that starting point MOOSE either fails to converge or converges to a
+temperature field that has no physical meaning.
 
 !listing modules/heat_transfer/tutorials/training/fundamentals/step06/step06_start.i caption=Starting input file for Step 6.
 
 ## See parameters available for the required object
 
 The missing object is a `DerivativeParsedMaterial` in the `[Materials]`
-system. If this object name is wrong for your installed MOOSE version, the
-directive below will fail with a clear error rather than silently showing
-nothing — that failure itself is useful information about the correct name
-to use instead.
+system.
 
 !syntax parameters /Materials/DerivativeParsedMaterial heading='DerivativeParsedMaterial parameters' heading-level=3
 
@@ -65,9 +57,9 @@ way it was in Step 1, or whether it will curve — think about what it means
 for conductivity (and therefore the local resistance to heat flow) to
 change along the length of the bar. Then run it and check MOOSE's console
 output for how many nonlinear iterations it took to converge, and compare
-that to the constant-conductivity baseline (typically a single iteration).
+that to the constant-conductivity baseline (two iterations).
 
-!training csv-check id=heat-transfer-step06-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/step06/gold/step06_a002_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer06.html
+!training csv-check id=heat-transfer-step06-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/step06/gold/step06_solution_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer06.html
 
 !training-end!
 

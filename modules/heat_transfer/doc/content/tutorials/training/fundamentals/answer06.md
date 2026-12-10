@@ -20,9 +20,8 @@ unknown. The resulting profile is no longer a straight line in general.
 
 The conductivity is still provided inside the `[Materials]` block, but
 instead of a constant value, it is defined as an expression in the
-temperature variable. A material type that accepts a formula and
-automatically supplies its derivative (needed for an efficient, accurate
-Newton solve) is appropriate here.
+temperature variable. A material type that accepts a formula is
+appropriate here.
 
 ## Hint 3: Required information
 
@@ -59,12 +58,9 @@ A few qualitative patterns worth confirming your own results also show:
   350.0000) -- conductivity increasing toward the hot end lets that
   region conduct more easily, which "fills in" the temperature there
   faster than a straight line would.
-- The nonlinear iteration count should be higher than 1 (the constant-
-  conductivity baseline's typical count), and should generally increase
-  further as Substep 2 and Substep 3 make the dependence and the
-  temperature range larger -- this specific count is genuinely
-  solver-dependent and not something this derivation predicts, which is
-  why it remains an ungraded, qualitative comparison in the exercise
-  itself.
+- With the default solver settings, the reference input takes 4 nonlinear
+  iterations for Substep 1, 5 for Substep 2 and 6 for Substep 3, against 2
+  for the constant-conductivity baseline. The count depends on solver
+  settings, which is why it is not graded.
 
 !content pagination previous=tutorials/training/fundamentals/step06.md next=tutorials/training/fundamentals/g01_analytic_transient.md

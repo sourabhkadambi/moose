@@ -1,0 +1,27 @@
+[Tests]
+  issues = '#00000'
+  design = 'tutorials/training/fundamentals/step06.md'
+  [step06]
+    requirement = 'The heat-transfer training shall provide reference solutions for steady conduction with a temperature-dependent thermal conductivity '
+    [a002]
+      type = CSVDiff
+      input = step06_solution.i
+      csvdiff = step06_solution_out.csv
+      detail = 'for a weak temperature dependence, '
+    []
+    [a01]
+      type = CSVDiff
+      input = step06_solution.i
+      cli_args = "Materials/thermal/expression='10 * (1 + 0.01 * (T - 300))' Outputs/file_base=step06_a01_out"
+      csvdiff = step06_a01_out.csv
+      detail = 'for a strong temperature dependence, '
+    []
+    [a01_wide]
+      type = CSVDiff
+      input = step06_solution.i
+      cli_args = "Materials/thermal/expression='10 * (1 + 0.01 * (T - 300))' BCs/right/value=800 Outputs/file_base=step06_a01_wide_out"
+      csvdiff = step06_a01_wide_out.csv
+      detail = 'and for a strong dependence over a wide temperature range.'
+    []
+  []
+[]

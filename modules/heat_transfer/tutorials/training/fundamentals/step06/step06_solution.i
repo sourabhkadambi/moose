@@ -11,6 +11,7 @@
 
 [Variables]
   [T]
+    initial_condition = 300
   []
 []
 
@@ -75,7 +76,6 @@
 
 [Executioner]
   type = Steady
-  solve_type = NEWTON
 []
 
 [Outputs]
