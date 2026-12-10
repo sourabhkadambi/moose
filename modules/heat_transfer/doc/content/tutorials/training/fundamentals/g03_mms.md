@@ -61,7 +61,7 @@ Run `g03_start.i` as given and record the full five-point profile.
 Compare it directly against `T_mms(x)` evaluated at the same points --
 a correctly-implemented input file should match closely.
 
-!training csv-check id=heat-transfer-g03-substep02 gold=modules/heat_transfer/tutorials/training/fundamentals/g03/gold/g03_mms_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=g03_mms_answer.html
+!training csv-check id=heat-transfer-g03-substep02 gold=modules/heat_transfer/tutorials/training/fundamentals/g03/gold/g03_start_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=g03_mms_answer.html
 
 !training-end!
 

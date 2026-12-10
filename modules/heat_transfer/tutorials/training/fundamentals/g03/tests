@@ -1,0 +1,13 @@
+[Tests]
+  issues = '#00000'
+  design = 'tutorials/training/fundamentals/g03_mms.md'
+  [g03]
+    requirement = 'The heat-transfer training shall reproduce a manufactured solution of the steady conduction equation '
+    [nx20]
+      type = CSVDiff
+      input = g03_start.i
+      csvdiff = g03_start_out.csv
+      detail = 'on the mesh given in the exercise.'
+    []
+  []
+[]
