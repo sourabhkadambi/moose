@@ -1,39 +1,33 @@
-[Problem]
-  coord_type = RZ
-[]
-
 [Mesh]
-  [base]
-    type = GeneratedMeshGenerator
+  coord_type = RZ
+  [regions]
+    type = CartesianMeshGenerator
     dim = 2
-    nx = 240
-    ny = 2
-    xmax = 0.0048
-    ymax = 0.001
+    dx = '0.0041 0.0001 0.0006'
+    ix = '205 5 30'
+    dy = '0.001'
+    iy = '2'
+    subdomain_id = '1 2 3'
   []
-  [fuel_block]
-    type = SubdomainBoundingBoxGenerator
-    input = base
-    bottom_left = '0 0 0'
-    top_right = '0.0041 0.001 0'
-    block_id = 1
-    block_name = fuel
+  [names]
+    type = RenameBlockGenerator
+    input = regions
+    old_block = '1 2 3'
+    new_block = 'fuel gap clad'
   []
-  [gap_block]
-    type = SubdomainBoundingBoxGenerator
-    input = fuel_block
-    bottom_left = '0.0041 0 0'
-    top_right = '0.0042 0.001 0'
-    block_id = 2
-    block_name = gap
+  [fuel_surface]
+    type = SideSetsBetweenSubdomainsGenerator
+    input = names
+    primary_block = fuel
+    paired_block = gap
+    new_boundary = fuel_surface
   []
-  [clad_block]
-    type = SubdomainBoundingBoxGenerator
-    input = gap_block
-    bottom_left = '0.0042 0 0'
-    top_right = '0.0048 0.001 0'
-    block_id = 3
-    block_name = clad
+  [clad_inner]
+    type = SideSetsBetweenSubdomainsGenerator
+    input = fuel_surface
+    primary_block = clad
+    paired_block = gap
+    new_boundary = clad_inner
   []
 []
 
@@ -90,19 +84,19 @@
     point = '0.0 0.0005 0'
   []
   [T_fuel_surface]
-    type = PointValue
+    type = SideAverageValue
     variable = T
-    point = '0.00409 0.0005 0'
+    boundary = fuel_surface
   []
-  [T_gap_outer_edge]
-    type = PointValue
+  [T_clad_inner]
+    type = SideAverageValue
     variable = T
-    point = '0.00419 0.0005 0'
+    boundary = clad_inner
   []
   [T_clad_outer]
-    type = PointValue
+    type = SideAverageValue
     variable = T
-    point = '0.0048 0.0005 0'
+    boundary = right
   []
 []
 

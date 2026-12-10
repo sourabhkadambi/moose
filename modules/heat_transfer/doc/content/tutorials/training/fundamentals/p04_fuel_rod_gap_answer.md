@@ -32,23 +32,23 @@ radii, not their difference.
 
 | Location | Temperature (K) |
 | - | -: |
-| Fuel centerline | 1446.3736 |
-| Fuel surface | 1028.1711 |
-| Gap, near cladding side | 661.1152 |
+| Fuel centerline | 1446.3849 |
+| Fuel surface | 1026.1227 |
+| Cladding inner surface | 621.0437 |
 | Cladding outer (boundary) | 600.0000 |
 
-Gap closure (0.05 mm instead of 0.1 mm): centerline drops to 1245.0538 K
+Gap closure (0.05 mm instead of 0.1 mm): centerline drops to 1245.3030 K
 -- over 200 K lower, from halving just one 0.1 mm-thick layer.
 
 Higher power (4.0e8 instead of 3.0e8 W/m^3): centerline rises to
-1728.4981 K.
+1728.5132 K.
 
-See `gold/PROVENANCE.md` for the full derivation, including a real
-mistake caught during this exercise's own development (an initial sample
-point for the gap postprocessor was accidentally placed just outside the
-gap's actual bounds, in the cladding instead, giving a physically
-impossible result that was caught by basic sanity-checking) and a
-detailed discussion of what this simplified gap model leaves out
-compared to a full fuel-performance treatment.
+These values are MOOSE output. The analytic centerline temperatures for the
+same three cases are 1446.3736, 1245.0538 and 1728.4981 K. The differences
+are discretization error.
+
+See `gold/PROVENANCE.md` for the full derivation and for a discussion of
+what this simplified gap model leaves out compared to a full
+fuel-performance treatment.
 
 !content pagination previous=tutorials/training/fundamentals/p04_fuel_rod_gap.md next=tutorials/training/fundamentals/p05_qa_vv.md

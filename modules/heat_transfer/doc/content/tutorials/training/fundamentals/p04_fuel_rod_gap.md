@@ -28,11 +28,9 @@ mix with the initial helium fill gas over a fuel rod's operating
 lifetime. This simplification is explicit, not hidden -- see
 `gold/PROVENANCE.md` for the full discussion.
 
-This is also the first exercise in this module using axisymmetric
-(`coord_type = RZ`) geometry, and the `coord_type` syntax itself was not
-independently re-confirmed via direct source inspection the way some
-other objects in this project have been (though RZ axisymmetric
-coordinates are a long-established, basic MOOSE capability).
+This is also the first exercise in this module using axisymmetric geometry,
+set with `coord_type = RZ` in the `[Mesh]` block. The x coordinate is then
+the radius.
 
 ## The problem
 
@@ -47,14 +45,18 @@ convection).
 
 !listing modules/heat_transfer/tutorials/training/fundamentals/p04/p04_start.i caption=Starting input file for P4.
 
-Three radial regions, each its own mesh block (the same
-`SubdomainBoundingBoxGenerator` technique P1 introduced), each with its
-own `HeatConductionMaterial`, and a volumetric `BodyForce` restricted to
-the fuel block only, representing uniform fission heating.
+Three radial regions, each its own mesh block, each with its own
+`HeatConductionMaterial`, and a volumetric `BodyForce` restricted to the fuel
+block only, representing uniform fission heating. `CartesianMeshGenerator`
+builds the three regions from their radial widths (`dx`), so that the two
+interfaces fall exactly on element edges. `RenameBlockGenerator` names the
+blocks, and `SideSetsBetweenSubdomainsGenerator` adds a named surface at each
+interface. The fuel-surface and cladding-inner temperatures are reported as
+averages over those surfaces with `SideAverageValue`.
 
 ## Guided exercise
 
-!training sequence id=heat-transfer-p04 title='P4 progress' completion=heat-transfer-p04-complete next=p05_qa_vv.html next_label='Continue to P5'
+!training sequence id=heat-transfer-p04 title='P4 progress' completion=heat-transfer-p04-complete next=index.html next_label='Return to the roadmap'
 
 !training! substep id=p04-substep-1 title='Baseline: full radial temperature profile' requires='heat-transfer-p04-substep01'
 
@@ -62,7 +64,7 @@ Run `p04_start.i` as given. Record the fuel centerline temperature, and
 compare the temperature drop across the gap to the temperature drop
 across the cladding.
 
-!training csv-check id=heat-transfer-p04-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/p04/gold/p04_solution_out.csv absolute_tolerance=0.5 relative_tolerance=1e-6 reveal=p04_fuel_rod_gap_answer.html
+!training csv-check id=heat-transfer-p04-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/p04/gold/p04_start_out.csv absolute_tolerance=0.01 relative_tolerance=1e-6 reveal=p04_fuel_rod_gap_answer.html
 
 !training-end!
 
@@ -70,12 +72,12 @@ across the cladding.
 
 Real fuel rods experience gap closure over their operating lifetime, as
 the fuel pellet swells and the cladding creeps inward. Make a copy with
-the gap thickness reduced from 0.1 mm to 0.05 mm (move the gap/cladding
-interface from 0.0042 to 0.00415, keeping the cladding's own thickness
-the same by also moving the outer radius to 0.00475). Record the new
+the gap thickness reduced from 0.1 mm to 0.05 mm: change the middle entry
+of `dx` in the mesh generator from 0.0001 to 0.00005. The cladding keeps its
+thickness and moves inward with the gap. Record the new
 fuel centerline temperature.
 
-!training check id=heat-transfer-p04-substep02 question='Enter the new fuel centerline temperature, in K, after gap closure.' answer=1245.0538 tolerance=0.5
+!training check id=heat-transfer-p04-substep02 question='Enter the new fuel centerline temperature, in K, after gap closure.' answer=1245.3030 tolerance=0.01
 
 !training-end!
 
@@ -85,7 +87,7 @@ Make a copy of the original (unclosed) gap case with the volumetric heat
 generation increased from 3.0e8 to 4.0e8 W per cubic meter. Record the
 new fuel centerline temperature.
 
-!training check id=heat-transfer-p04-substep03 question='Enter the new fuel centerline temperature, in K, at the higher power.' answer=1728.4981 tolerance=0.5
+!training check id=heat-transfer-p04-substep03 question='Enter the new fuel centerline temperature, in K, at the higher power.' answer=1728.5132 tolerance=0.01
 
 !training-end!
 

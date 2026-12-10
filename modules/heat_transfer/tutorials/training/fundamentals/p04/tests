@@ -1,0 +1,27 @@
+[Tests]
+  issues = '#00000'
+  design = 'tutorials/training/fundamentals/p04_fuel_rod_gap.md'
+  [p04]
+    requirement = 'The heat-transfer training shall provide reference solutions for radial conduction through a fuel pellet, gas gap and cladding '
+    [base]
+      type = CSVDiff
+      input = p04_start.i
+      csvdiff = p04_start_out.csv
+      detail = 'at the baseline gap width and power, '
+    []
+    [gap50]
+      type = CSVDiff
+      input = p04_start.i
+      cli_args = "Mesh/regions/dx='0.0041 0.00005 0.0006' Outputs/file_base=p04_gap50_out"
+      csvdiff = p04_gap50_out.csv
+      detail = 'with a narrower gap, '
+    []
+    [q4e8]
+      type = CSVDiff
+      input = p04_start.i
+      cli_args = 'Kernels/fission_heat/value=4.0e8 Outputs/file_base=p04_q4e8_out'
+      csvdiff = p04_q4e8_out.csv
+      detail = 'and at a higher power.'
+    []
+  []
+[]
