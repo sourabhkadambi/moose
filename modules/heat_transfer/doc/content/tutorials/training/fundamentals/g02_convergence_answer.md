@@ -4,14 +4,13 @@
 
 ## Hint 1: Why a sinusoidal source, specifically
 
-Linear elements represent any LINEAR function exactly, and (as Step 3
-showed) also represent the solution to a CONSTANT source exactly, since
-that solution is a quadratic polynomial that happens to be exactly
-representable by the finite element method's own error structure for
-this particular problem class. A sinusoidal source breaks both of these
-special cases at once -- `sin(x)` is not a polynomial of any finite
-degree, so no mesh resolution will ever represent it exactly, which is
-exactly the property this exercise needs.
+Linear elements represent any LINEAR function exactly. For a CONSTANT
+source (Step 3) the solution is a quadratic, which linear elements reproduce
+exactly at the mesh nodes but not between them. A sinusoidal source removes
+that special case as well -- `sin(x)` is not a polynomial of any finite
+degree, so the computed solution is no longer exact even at the nodes, and
+the L2 error, which measures the error everywhere in the domain, shrinks at
+a clean rate as the mesh is refined.
 
 ## Hint 2: MOOSE system
 
@@ -28,11 +27,14 @@ postprocessor.
 
 | Case | nx | Elements | l2_error |
 | - | -: | - | -: |
-| Substep 1 | 10 | Linear | 0.20089160 |
-| Substep 2 | 20 | Linear | 0.05032988 |
-| Substep 2 | 40 | Linear | 0.01258917 |
-| Substep 3 | 10 | Quadratic | 0.00398107 |
-| Substep 4 | 20 | Quadratic | 0.00049819 |
+| Substep 1 | 10 | Linear | 0.0259280 |
+| Substep 2 | 20 | Linear | 0.00649712 |
+| Substep 2 | 40 | Linear | 0.00162523 |
+| Substep 3 | 10 | Quadratic | 0.000471033 |
+| Substep 4 | 20 | Quadratic | 0.0000589459 |
+
+These values are MOOSE output. The error falls by a factor of 3.99 and then
+4.00 for the two linear refinements, and by 7.99 for the quadratic one.
 
 See `gold/PROVENANCE.md` for the full derivation, including a real bug
 that was caught and fixed in this exercise's own development (an earlier
@@ -43,18 +45,12 @@ of doing verification correctly.
 
 ## If your numbers don't match
 
-- If your l2_error is consistently about 3.16 times SMALLER than the
-  values above, across every case, that points to a different L2-norm
-  normalization convention (dividing by domain length) than this
-  exercise assumed -- not a wrong input file. The convergence RATIOS
-  (4x per mesh doubling for linear, 8x for quadratic) should still match
-  exactly either way.
-- If MOOSE reports an unknown object or parameter error for
-  `ElementL2FunctorError`, your MOOSE version may predate this specific
-  postprocessor -- check `!syntax parameters` for an older alternative
-  (for example, `ElementL2Error`) before assuming your input file itself
-  is wrong.
-- Either way, the shared development unlock code remains available on
-  every check in this exercise.
+- The values above are for the two-dimensional mesh in `g02_start.i`.
+  The error norm is an integral over the whole domain, so changing `ymax`
+  changes it. The convergence RATIOS (4x per mesh doubling for linear, 8x
+  for quadratic) should not change.
+- If MOOSE stops with an error saying that the finite element only supports
+  order 1 on `QUAD4` elements, the mesh still has four-node elements. Add
+  `elem_type = QUAD9` to the mesh generator.
 
 !content pagination previous=tutorials/training/fundamentals/g02_convergence.md next=tutorials/training/fundamentals/g03_mms.md

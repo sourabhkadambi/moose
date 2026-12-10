@@ -14,11 +14,12 @@ After completing this exercise, you should be able to:
 
 ## The problem
 
-Every exercise so far in this module has an exact solution that linear
-finite elements represent PERFECTLY, at any mesh resolution -- this is
-exactly why Steps 1-3 could be checked so precisely. That same property
-makes those problems useless for THIS exercise: there is no
-discretization error to observe shrinking.
+The steady exercises so far in this module have solutions that linear
+finite elements reproduce exactly at the mesh nodes, at any mesh resolution.
+That is why the sampled temperatures in Steps 1-3 could be checked so
+precisely. The same property makes those problems poor choices for THIS
+exercise: at the sample points there is no discretization error to observe
+shrinking.
 
 This exercise uses a new, manufactured problem instead: a bar fixed at
 300 K on both ends, with an internal sinusoidal heat source chosen so the
@@ -39,26 +40,14 @@ results rather than a clean trend. Instead, this exercise asks MOOSE to
 compute a genuine L2 error norm directly, which averages over the whole
 domain and gives a clean, reliable convergence signal.
 
-## A note on this exercise's two genuine uncertainties
+## What `l2_error` measures
 
-This exercise carries two distinct uncertainties, more than any other
-exercise in this module -- both are explained fully in
-`gold/PROVENANCE.md`, and both have a specific diagnostic built into the
-checks below:
-
-1. The `ElementL2FunctorError` postprocessor's existence was confirmed
-   directly in MOOSE's own source code, but it belongs to a relatively
-   modern part of MOOSE ("Functors"), so it may not exist in an older
-   MOOSE version.
-2. The exact numeric value of an L2 error norm depends on a
-   normalization convention (whether the result is divided by the domain
-   length) that was assumed, not confirmed. If your value is consistently
-   about 3.16 times smaller than this exercise's reference values, that
-   is the likely explanation.
-
-**The convergence RATIOS themselves (how much the error shrinks when the
-mesh is refined) are robust to both of these uncertainties** and are the
-most trustworthy part of this exercise.
+`ElementL2FunctorError` integrates the squared difference between the
+computed and the exact temperature over the whole two-dimensional mesh, which
+is 0.1 long and 0.02 high, using the element quadrature rule, and returns the
+square root. The value therefore depends on the size of the domain. The
+convergence ratios, meaning how much the error shrinks when the mesh is
+refined, do not, and they are the result that matters in this exercise.
 
 ## Guided exercise
 
@@ -69,7 +58,7 @@ most trustworthy part of this exercise.
 Run `g02_start.i` as given (`nx = 10`, linear elements). Record the
 `l2_error` postprocessor's value.
 
-!training check id=heat-transfer-g02-substep01 question='Enter the computed l2_error value.' answer=0.20089160 tolerance=0.03 reveal=g02_convergence_answer.html
+!training check id=heat-transfer-g02-substep01 question='Enter the computed l2_error value.' answer=0.0259280 tolerance=0.0003 reveal=g02_convergence_answer.html
 
 !training-end!
 
@@ -81,20 +70,23 @@ the mesh is refined by a factor of 2 -- this is the signature of
 second-order (`O(h^2)`) spatial accuracy, the expected rate for linear
 elements.
 
-!training check id=heat-transfer-g02-substep02-n20 question='Enter the l2_error value at a mesh resolution of nx 20.' answer=0.05032988 tolerance=0.0075
+!training check id=heat-transfer-g02-substep02-n20 question='Enter the l2_error value at a mesh resolution of nx 20.' answer=0.00649712 tolerance=0.00007
 
-!training check id=heat-transfer-g02-substep02-n40 question='Enter the l2_error value at a mesh resolution of nx 40.' answer=0.01258917 tolerance=0.0019
+!training check id=heat-transfer-g02-substep02-n40 question='Enter the l2_error value at a mesh resolution of nx 40.' answer=0.00162523 tolerance=0.00002
 
 !training-end!
 
 !training! substep id=g02-substep-3 title='Switch to quadratic elements' requires='heat-transfer-g02-substep03'
 
 Make a new copy of the ORIGINAL `nx = 10` case, this time setting the
-`[Variables]` block's `order` to `SECOND` instead of `FIRST`. Compare the
+`[Variables]` block's `order` to `SECOND` instead of `FIRST` and adding
+`elem_type = QUAD9` to the mesh generator. A second-order variable needs
+second-order elements. With the default four-node elements MOOSE stops with
+an error. Compare the
 resulting `l2_error` against Substep 1's linear result at the same mesh
 resolution.
 
-!training check id=heat-transfer-g02-substep03 question='Enter the l2_error value for a mesh resolution of nx 10 with quadratic elements.' answer=0.00398107 tolerance=0.0006 reveal=g02_convergence_answer.html
+!training check id=heat-transfer-g02-substep03 question='Enter the l2_error value for a mesh resolution of nx 10 with quadratic elements.' answer=0.000471033 tolerance=0.000005 reveal=g02_convergence_answer.html
 
 !training-end!
 
@@ -105,7 +97,7 @@ error should shrink by roughly a factor of 8 this time (not 4) -- the
 signature of third-order (`O(h^3)`) accuracy, one full order better than
 linear elements, for the same mesh refinement.
 
-!training check id=heat-transfer-g02-substep04 question='Enter the l2_error value for a mesh resolution of nx 20 with quadratic elements.' answer=0.00049819 tolerance=0.00007
+!training check id=heat-transfer-g02-substep04 question='Enter the l2_error value for a mesh resolution of nx 20 with quadratic elements.' answer=0.0000589459 tolerance=0.0000006
 
 !training-end!
 

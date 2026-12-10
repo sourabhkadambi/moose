@@ -1,0 +1,41 @@
+[Tests]
+  issues = '#00000'
+  design = 'tutorials/training/fundamentals/g02_convergence.md'
+  [g02]
+    requirement = 'The heat-transfer training shall provide the L2 error of a conduction problem with a sinusoidal source '
+    [nx10]
+      type = CSVDiff
+      input = g02_start.i
+      csvdiff = g02_start_out.csv
+      detail = 'with 10 linear elements, '
+    []
+    [nx20]
+      type = CSVDiff
+      input = g02_start.i
+      cli_args = 'Mesh/bar/nx=20 Outputs/file_base=g02_nx20_out'
+      csvdiff = g02_nx20_out.csv
+      detail = 'with 20 linear elements, '
+    []
+    [nx40]
+      type = CSVDiff
+      input = g02_start.i
+      cli_args = 'Mesh/bar/nx=40 Outputs/file_base=g02_nx40_out'
+      csvdiff = g02_nx40_out.csv
+      detail = 'with 40 linear elements, '
+    []
+    [quad9_nx10]
+      type = CSVDiff
+      input = g02_start.i
+      cli_args = 'Mesh/bar/elem_type=QUAD9 Variables/T/order=SECOND Outputs/file_base=g02_quad9_nx10_out'
+      csvdiff = g02_quad9_nx10_out.csv
+      detail = 'with 10 quadratic elements, '
+    []
+    [quad9_nx20]
+      type = CSVDiff
+      input = g02_start.i
+      cli_args = 'Mesh/bar/elem_type=QUAD9 Variables/T/order=SECOND Mesh/bar/nx=20 Outputs/file_base=g02_quad9_nx20_out'
+      csvdiff = g02_quad9_nx20_out.csv
+      detail = 'and with 20 quadratic elements.'
+    []
+  []
+[]
