@@ -10,29 +10,14 @@ After completing this exercise, you should be able to:
 - evaluate surface heat losses; and
 - compare convection-dominated and radiation-dominated regimes.
 
-## A note on this exercise's checks, and on object-name confidence
+## A note on this exercise's checks
 
-Despite radiation's genuinely nonlinear `T^4` dependence, this specific
-problem reduces to a single nonlinear equation in one unknown (the
-right-boundary surface temperature), because there is no volumetric
-source and the left boundary is a plain fixed value — the same
-"no-source interior is exactly linear" fact Step 2 relied on still
-applies here. This substep's checks use real, numerically-solved expected
-values (via root-finding on that one equation), not the development
-unlock code — see `gold/PROVENANCE.md` for the full derivation. The
-unlock code still works as a fallback on every check below, in case the
-specific object names or sign conventions turn out to differ from what
-was assumed.
-
-The specific boundary-condition object names used below
-(`ConvectiveHeatFluxBC` and, in later substeps, a radiative counterpart)
-are this exercise's best-effort guess at the correct MOOSE class names,
-with less confidence than Steps 2-3's `NeumannBC` and `BodyForce` (which
-are long-established framework-level objects). If the build fails with an
-"unknown object" or "unknown parameter" error on either of these, check
-your installed MOOSE version's actual object name and parameter spelling
-via `!syntax parameters` or the MOOSE source tree before assuming your own
-input file is wrong.
+Despite radiation's nonlinear `T^4` dependence, this problem reduces to a
+single nonlinear equation in one unknown, the right-boundary surface
+temperature, because there is no volumetric source and the left boundary is a
+fixed value. The expected values were found by solving that equation, and
+they agree with MOOSE output for the reference inputs. See
+`gold/PROVENANCE.md` for the derivation.
 
 ## Starting input
 
@@ -45,13 +30,12 @@ boundary has no condition yet.
 
 ## See parameters available for the required object
 
-The missing object is a `ConvectiveHeatFluxBC` in the `[BCs]` system. If
-this object name is wrong for your installed MOOSE version, the directive
-below will fail with a clear error rather than silently showing nothing —
-that failure itself is useful information about the correct name to use
-instead.
+The missing object is a `ConvectiveHeatFluxBC` in the `[BCs]` system.
+Substep 3 uses a second object, `FunctionRadiativeBC`.
 
 !syntax parameters /BCs/ConvectiveHeatFluxBC heading='ConvectiveHeatFluxBC parameters' heading-level=3
+
+!syntax parameters /BCs/FunctionRadiativeBC heading='FunctionRadiativeBC parameters' heading-level=3
 
 ## Guided exercise
 
@@ -86,7 +70,9 @@ temperature and heat-transfer coefficient both affect the heat-loss rate.
 
 !training! substep id=step05-substep-3 title='Add radiation and compare regimes' requires='heat-transfer-step05-substep03'
 
-Replace the convective boundary condition with a radiative one, exchanging
+Replace the convective boundary condition with a radiative one
+(`FunctionRadiativeBC`, which takes an `emissivity_function` and the
+temperature of the surroundings, `Tinfinity`), exchanging
 heat with the same 300 K environment at a representative surface emissivity
 (try 0.8). Compare its surface temperature and heat loss against your
 baseline convective case (Substep 1). Because this bar's hot end (500 K) is
@@ -105,7 +91,7 @@ BOTH the convective (Substep 1 parameters) and radiative (Substep 3
 parameters) boundary conditions to the same boundary at once, and record
 the resulting full five-point temperature profile.
 
-!training csv-check id=heat-transfer-step05-substep04 gold=modules/heat_transfer/tutorials/training/fundamentals/step05/gold/step05_combined_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer05.html
+!training csv-check id=heat-transfer-step05-substep04 gold=modules/heat_transfer/tutorials/training/fundamentals/step05/gold/step05_solution_combined_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer05.html
 
 !training-end!
 

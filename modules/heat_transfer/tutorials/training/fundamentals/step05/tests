@@ -1,0 +1,39 @@
+[Tests]
+  issues = '#00000'
+  design = 'tutorials/training/fundamentals/step05.md'
+  [step05]
+    requirement = 'The heat-transfer training shall provide reference solutions for steady conduction with a surface heat loss '
+    [h50]
+      type = CSVDiff
+      input = step05_solution.i
+      csvdiff = step05_solution_out.csv
+      detail = 'by convection at the baseline heat-transfer coefficient, '
+    []
+    [h10]
+      type = CSVDiff
+      input = step05_solution.i
+      cli_args = 'BCs/right_convection/heat_transfer_coefficient=10 Outputs/file_base=step05_h10_out'
+      csvdiff = step05_h10_out.csv
+      detail = 'by weak convection, '
+    []
+    [h200]
+      type = CSVDiff
+      input = step05_solution.i
+      cli_args = 'BCs/right_convection/heat_transfer_coefficient=200 Outputs/file_base=step05_h200_out'
+      csvdiff = step05_h200_out.csv
+      detail = 'by strong convection, '
+    []
+    [radiation]
+      type = CSVDiff
+      input = step05_solution_radiation.i
+      csvdiff = step05_solution_radiation_out.csv
+      detail = 'by radiation, '
+    []
+    [combined]
+      type = CSVDiff
+      input = step05_solution_combined.i
+      csvdiff = step05_solution_combined_out.csv
+      detail = 'and by convection and radiation together.'
+    []
+  []
+[]

@@ -34,6 +34,12 @@ end.
 
 !listing modules/heat_transfer/tutorials/training/fundamentals/step05/step05_solution.i caption=Reference Step 5 solution (convective boundary, Substep 1).
 
+## Reference solutions (Substeps 3 and 4, radiative boundary)
+
+!listing modules/heat_transfer/tutorials/training/fundamentals/step05/step05_solution_radiation.i caption=Reference Step 5 solution with a radiative boundary only (Substep 3).
+
+!listing modules/heat_transfer/tutorials/training/fundamentals/step05/step05_solution_combined.i caption=Reference Step 5 solution with convective and radiative boundaries together (Substep 4).
+
 ## Reference values
 
 This exercise's checks now use real reference values, found by solving
@@ -41,7 +47,8 @@ the reduced one-variable energy balance at the boundary directly (see
 `gold/PROVENANCE.md` for the full derivation) -- despite the radiative
 `T^4` nonlinearity, this specific problem (no source, one fixed boundary)
 reduces to a single solvable equation, the same way Step 2's own
-exactness argument already applies to its own no-source case.
+exactness argument already applies to its own no-source case. MOOSE output
+for the three reference inputs agrees with the values below.
 
 | Case | Surface temperature | Heat flux (W/m^2) |
 | - | -: | -: |
