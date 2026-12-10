@@ -40,3 +40,4 @@ from . import style
 from . import table
 from . import special
 from . import versioner
+from . import training
