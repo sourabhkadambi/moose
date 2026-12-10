@@ -4,7 +4,7 @@ This area collects guided and self-guided MOOSE learning material.
 
 ## Self-guided training
 
-The [MOOSE Self-Guided Training](tutorials/training/index.md) page organizes
+The [MOOSE Self-Guided Training](tutorials/training/self_guided.md) page organizes
 exercise-based learning by physics module and records progress in the learner's
 browser.
 

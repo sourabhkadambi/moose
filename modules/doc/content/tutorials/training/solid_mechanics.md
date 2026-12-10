@@ -1,6 +1,6 @@
 # Solid Mechanics Self-Guided Training
 
-[Return to all self-guided training](tutorials/training/index.md).
+[Return to all self-guided training](tutorials/training/self_guided.md).
 
 
 !alert! note title=Under Construction

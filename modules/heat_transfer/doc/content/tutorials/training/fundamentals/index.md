@@ -1,6 +1,6 @@
 # Heat Transfer Self-Guided Training
 
-[Return to all self-guided training](tutorials/training/index.md).
+[Return to all self-guided training](tutorials/training/self_guided.md).
 
 
 Select a track to see its exercises, then work through in order or jump to
