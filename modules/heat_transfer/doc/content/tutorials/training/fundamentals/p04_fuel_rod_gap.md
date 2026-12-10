@@ -56,6 +56,9 @@ averages over those surfaces with `SideAverageValue`.
 
 ## Guided exercise
 
+Each substep has one check. The hint can be opened at any time. The solution for
+a substep opens after its check is passed.
+
 !training sequence id=heat-transfer-p04 title='P4 progress' completion=heat-transfer-p04-complete next=index.html next_label='Return to the roadmap'
 
 !training! substep id=p04-substep-1 title='Baseline: full radial temperature profile' requires='heat-transfer-p04-substep01'
@@ -64,7 +67,36 @@ Run `p04_start.i` as given. Record the fuel centerline temperature, and
 compare the temperature drop across the gap to the temperature drop
 across the cladding.
 
-!training csv-check id=heat-transfer-p04-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/p04/gold/p04_start_out.csv absolute_tolerance=0.01 relative_tolerance=1e-6 reveal=p04_fuel_rod_gap_answer.html
+Upload the CSV file of this run.
+
+!style! class=moose-training-hint
+
+The input runs as given. The drop across the gap is `T_fuel_surface` minus
+`T_clad_inner`, and the drop across the cladding is `T_clad_inner` minus
+`T_clad_outer`.
+
+!style-end!
+
+!training csv-check id=heat-transfer-p04-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/p04/gold/p04_start_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+| Location | Temperature (K) |
+| - | -: |
+| Fuel centerline | 1446.3849 |
+| Fuel surface | 1026.1227 |
+| Cladding inner surface | 621.0437 |
+| Cladding outer (boundary) | 600.0000 |
+
+The drop across the gap is 405.1 K, against 21.0 K across the cladding. In
+the fuel the profile is parabolic, because the heat is generated there. In
+the gap and the cladding, which have no source, the resistance of a
+cylindrical layer per unit length is `ln(r_outer/r_inner) / (2*pi*k)`.
+
+These values are MOOSE output. The analytic centerline temperature is
+1446.3736 K. The difference is discretization error.
+
+!style-end!
 
 !training-end!
 
@@ -74,20 +106,49 @@ Real fuel rods experience gap closure over their operating lifetime, as
 the fuel pellet swells and the cladding creeps inward. Make a copy with
 the gap thickness reduced from 0.1 mm to 0.05 mm: change the middle entry
 of `dx` in the mesh generator from 0.0001 to 0.00005. The cladding keeps its
-thickness and moves inward with the gap. Record the new
-fuel centerline temperature.
+thickness and moves inward with the gap.
 
-!training check id=heat-transfer-p04-substep02 question='Enter the new fuel centerline temperature, in K, after gap closure.' answer=1245.3030 tolerance=0.01
+Upload the CSV file of this run.
+
+!style! class=moose-training-hint
+
+Only the middle entry of `dx` changes. The block names, the interface
+surfaces and the postprocessors follow the mesh.
+
+!style-end!
+
+!training csv-check id=heat-transfer-p04-substep02 gold=modules/heat_transfer/tutorials/training/fundamentals/p04/gold/p04_gap50_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+The centerline drops to 1245.3030 K, about 200 K lower, from halving one
+layer that is 0.1 mm thick. The analytic value is 1245.0538 K.
+
+!style-end!
 
 !training-end!
 
 !training! substep id=p04-substep-3 title='Increased power' requires='heat-transfer-p04-substep03'
 
-Make a copy of the original (unclosed) gap case with the volumetric heat
-generation increased from 3.0e8 to 4.0e8 W per cubic meter. Record the
-new fuel centerline temperature.
+Make a copy of the original gap case with the volumetric heat generation
+increased from 3.0e8 to 4.0e8 W per cubic meter.
 
-!training check id=heat-transfer-p04-substep03 question='Enter the new fuel centerline temperature, in K, at the higher power.' answer=1728.5132 tolerance=0.01
+Upload the CSV file of this run.
+
+!style! class=moose-training-hint
+
+With fixed conductivities, every temperature rise above the 600 K boundary
+is proportional to the power.
+
+!style-end!
+
+!training csv-check id=heat-transfer-p04-substep03 gold=modules/heat_transfer/tutorials/training/fundamentals/p04/gold/p04_q4e8_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+The centerline rises to 1728.5132 K. The analytic value is 1728.4981 K.
+
+!style-end!
 
 !training-end!
 
@@ -97,11 +158,29 @@ Despite being roughly six times thinner than the cladding, the gap
 contributes roughly twenty times more thermal resistance. Explain, using
 the thermal-resistance formula for cylindrical layers, why a material's
 thickness alone does not determine its contribution to total thermal
-resistance -- and why this specific fact is a major reason fuel
-performance codes invest heavily in accurately modeling gap conductance
-and its evolution over a fuel rod's lifetime.
+resistance, and why this is a major reason fuel performance codes invest
+heavily in modeling gap conductance and its evolution over a fuel rod's
+lifetime.
+
+!style! class=moose-training-hint
+
+Compare the conductivities of the gap and the cladding as well as their
+thicknesses.
+
+!style-end!
 
 !training placeholder-check id=heat-transfer-p04-substep04 question='Answer the reflection question above, then enter the development unlock code to continue.'
+
+!style! class=moose-training-solution
+
+For a cylindrical layer the resistance per unit length is
+`ln(r_outer/r_inner) / (2*pi*k)`. The gap is about six times thinner than
+the cladding, but its conductivity is about a hundred times lower (0.15
+against 16), so its resistance is about 19 times larger. The gap therefore
+controls the fuel temperature, and its conductance changes over the life of
+the rod as the gap closes and the gas composition changes.
+
+!style-end!
 
 !training-end!
 
