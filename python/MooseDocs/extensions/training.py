@@ -114,8 +114,8 @@ class TrainingExtension(command.CommandExtension):
 
         if isinstance(renderer, renderers.MaterializeRenderer):
             renderer.addJavaScript(
-                "heat-transfer-training-v5",
-                "js/heat_transfer_training_v5.js",
+                "moose-training",
+                "js/moose_training.js",
             )
 
 
