@@ -41,12 +41,12 @@ The new kernel must specify:
 !equation
 T_{peak} = 300 + Q \times 0.000125 \quad (k=10,\ L=0.1)
 
-| Volumetric source | Peak temperature | q_left magnitude |
-| -: | -: | -: |
-| 400000 | 350 | 20000 |
-| 800000 (baseline) | 400 | 40000 |
-| 1200000 | 450 | 60000 |
-| 1600000 | 500 | 80000 |
+| Volumetric source | Peak temperature | Exact wall flux `Q*L/2` | `q_left` reported with `nx` 20 |
+| -: | -: | -: | -: |
+| 400000 | 350 | 20000 | 19000 |
+| 800000 (baseline) | 400 | 40000 | 38000 |
+| 1200000 | 450 | 60000 | 57000 |
+| 1600000 | 500 | 80000 | 76000 |
 
 Doubling the source strength doubles the TEMPERATURE RISE above the
 boundary value (not the absolute peak temperature itself) — notice the
@@ -62,20 +62,23 @@ generated in the bar. The relationship used here is
 !equation
 q_{boundary} = \frac{Q L}{2},
 
-which is why `q_left`'s magnitude scales in exact proportion with the
-source strength, at half the rate you might first expect (since the other
-half leaves through the right boundary).
+which is why the wall flux scales in exact proportion with the source
+strength, at half the rate you might first expect (since the other half
+leaves through the right boundary).
 
-## A note on how these values were derived
+The `q_left` postprocessor reports a smaller value than this exact wall flux.
+`SideDiffusiveFluxAverage` uses the temperature gradient inside the boundary
+element, which for linear elements is the gradient half an element away from
+the wall. The reported value is therefore `Q*(L - h)/2`, where `h` is the
+element length: 38000 for the baseline on 20 elements, 39000 on 40 elements
+and 39500 on 80 elements. The difference halves each time the mesh is
+doubled. The sampled temperatures are exact at the nodes on every mesh.
 
-As with Step 2, the expected values on this page were derived
-analytically, not produced by running MOOSE in the environment that
-assembled this exercise. This specific case (a constant volumetric source,
-not just a source-free bar) was additionally checked with an independent
-numerical finite-element calculation before being used here — see
-`step03/gold/PROVENANCE.md` for that calculation and its result. If you
-find a discrepancy between these values and an actual MOOSE run,
-particularly a DIP instead of a peak, see the sign-convention note on the
-exercise page before assuming this derivation is wrong.
+## How these values were obtained
+
+The temperatures and exact wall fluxes on this page were derived analytically.
+The temperatures agree with MOOSE output for the reference input, and the
+`q_left` column is MOOSE output. The gold files used by the exercise's checks
+are MOOSE output. See `step03/gold/PROVENANCE.md` for the derivation.
 
 !content pagination previous=tutorials/training/fundamentals/step03.md next=tutorials/training/fundamentals/step04.md

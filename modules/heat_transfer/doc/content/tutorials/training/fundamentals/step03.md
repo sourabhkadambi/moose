@@ -70,13 +70,20 @@ peak occurs exactly at the midpoint of the bar.
 
 Run your modified input and select the resulting CSV file.
 
-!training csv-check id=heat-transfer-step03-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/step03/gold/step03_solution_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer03.html
+!training csv-check id=heat-transfer-step03-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/step03/gold/step03_solution_out.csv columns='T_x000 T_x025 T_x050 T_x075 T_x100' absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer03.html
 
 By symmetry, exactly half of the total heat generated in the bar leaves
-through each boundary. Enter the magnitude of the `q_left` postprocessor
-for this case.
+through each boundary, so the exact wall flux is `Q*L/2`, which is 40000 W/m^2
+here. The `q_left` postprocessor does not report exactly that value.
+`SideDiffusiveFluxAverage` evaluates the temperature gradient inside the
+element next to the boundary, and with linear elements that gradient belongs
+to the middle of the element rather than to the wall. On this mesh (`nx` 20)
+MOOSE reports 38000. Doubling `nx` halves the difference: 39000 with `nx` 40
+and 39500 with `nx` 80. The sampled temperatures are not affected.
 
-!training check id=heat-transfer-step03-substep01-flux question='Enter the magnitude of q_left (in W/m^2) for this case.' answer=40000 tolerance=1
+Enter the magnitude of `q_left` that your run reports.
+
+!training check id=heat-transfer-step03-substep01-flux question='Enter the magnitude of q_left (in W/m^2) that MOOSE reports for this case.' answer=38000 tolerance=1
 
 !training-end!
 
@@ -99,10 +106,11 @@ Enter the computed peak temperature for a source of 1200000.
 
 !training! substep id=step03-substep-3 title='Heat balance at a different source strength' requires='heat-transfer-step03-substep03'
 
-Using your Substep 2 "high" case (source value 1200000), enter the
-magnitude of `q_left` for that run, using the same reasoning as Substep 1.
+Using your Substep 2 "high" case (source value 1200000), predict the exact
+wall flux with the same reasoning as Substep 1, and predict what `q_left`
+will report on this mesh. Then enter the magnitude of `q_left` from that run.
 
-!training check id=heat-transfer-step03-substep03 question='Enter the magnitude of q_left (in W/m^2) when the volumetric source is 1200000.' answer=60000 tolerance=1
+!training check id=heat-transfer-step03-substep03 question='Enter the magnitude of q_left (in W/m^2) that MOOSE reports when the volumetric source is 1200000.' answer=57000 tolerance=1
 
 !training-end!
 
@@ -111,7 +119,7 @@ magnitude of `q_left` for that run, using the same reasoning as Substep 1.
 Set the volumetric source to 1600000 — a value not used in any previous
 substep — and validate the complete five-point temperature profile.
 
-!training csv-check id=heat-transfer-step03-substep04 gold=modules/heat_transfer/tutorials/training/fundamentals/step03/gold/step03_q1600000_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer03.html
+!training csv-check id=heat-transfer-step03-substep04 gold=modules/heat_transfer/tutorials/training/fundamentals/step03/gold/step03_q1600000_out.csv columns='T_x000 T_x025 T_x050 T_x075 T_x100' absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer03.html
 
 !training-end!
 

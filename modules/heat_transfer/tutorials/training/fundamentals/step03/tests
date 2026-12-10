@@ -1,0 +1,34 @@
+[Tests]
+  issues = '#00000'
+  design = 'tutorials/training/fundamentals/step03.md'
+  [step03]
+    requirement = 'The heat-transfer training shall provide reference solutions for steady conduction with uniform volumetric heating '
+    [q800000]
+      type = CSVDiff
+      input = step03_solution.i
+      csvdiff = step03_solution_out.csv
+      detail = 'at the baseline source strength, '
+    []
+    [q400000]
+      type = CSVDiff
+      input = step03_solution.i
+      cli_args = 'Kernels/source/value=400000 Outputs/file_base=step03_q400000_out'
+      csvdiff = step03_q400000_out.csv
+      detail = 'at a lower source strength, '
+    []
+    [q1200000]
+      type = CSVDiff
+      input = step03_solution.i
+      cli_args = 'Kernels/source/value=1200000 Outputs/file_base=step03_q1200000_out'
+      csvdiff = step03_q1200000_out.csv
+      detail = 'at a higher source strength, '
+    []
+    [q1600000]
+      type = CSVDiff
+      input = step03_solution.i
+      cli_args = 'Kernels/source/value=1600000 Outputs/file_base=step03_q1600000_out'
+      csvdiff = step03_q1600000_out.csv
+      detail = 'and at the source strength used for the full-profile check.'
+    []
+  []
+[]
