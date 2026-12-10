@@ -26,6 +26,7 @@
 
   function initializeTraining() {
     initializeCollapsibleSections();
+    initializeHintsAndSolutions();
     initializeSequences();
     initializeNumericChecks();
     initializePlaceholderChecks();
@@ -589,6 +590,111 @@
     document.addEventListener("moose-training-progress-changed", update);
   }
 
+  // Hints and solutions inside a substep.
+  //
+  // All blocks with class "moose-training-hint" in a substep are gathered into
+  // one collapsed "Hint" box that the learner can open at any time. A block
+  // with class "moose-training-solution" becomes a collapsed "Solution" box
+  // that stays hidden until every check required by its substep has been
+  // passed.
+  function initializeHintsAndSolutions() {
+    document
+      .querySelectorAll(".moose-training-substep-panel")
+      .forEach(function (panel) {
+        let requirements;
+        try {
+          requirements = JSON.parse(atob(panel.dataset.requirements)).map(
+            stripWrapperQuotes
+          );
+        } catch (error) {
+          requirements = [];
+        }
+
+        const hints = Array.from(
+          panel.querySelectorAll(".moose-training-hint")
+        );
+        if (hints.length > 0) {
+          const hintBox = wrapTrainingBox(
+            hints[0],
+            "Hint",
+            "moose-training-hint-box"
+          );
+          if (hintBox) {
+            hints.slice(1).forEach(function (block) {
+              hintBox.appendChild(block);
+              block.dataset.trainingBox = "true";
+            });
+          }
+        }
+
+        const solutions = [];
+        panel
+          .querySelectorAll(".moose-training-solution")
+          .forEach(function (block) {
+            const box = wrapTrainingBox(
+              block,
+              "Solution",
+              "moose-training-solution-box"
+            );
+            if (box) {
+              solutions.push(box);
+            }
+          });
+
+        if (solutions.length === 0) {
+          return;
+        }
+
+        const locked = document.createElement("p");
+        locked.className = "moose-training-solution-locked";
+        locked.textContent =
+          "The solution for this substep opens after its check is passed.";
+        locked.style.color = "#666";
+        locked.style.fontSize = "0.9em";
+        solutions[0].parentNode.insertBefore(locked, solutions[0]);
+
+        function update() {
+          const complete =
+            requirements.length > 0 &&
+            requirements.every(function (checkId) {
+              return localStorage.getItem(completionKey(checkId)) !== null;
+            });
+
+          solutions.forEach(function (box) {
+            box.hidden = !complete;
+            if (!complete) {
+              box.open = false;
+            }
+          });
+          locked.hidden = complete;
+        }
+
+        document.addEventListener("moose-training-progress-changed", update);
+        update();
+      });
+  }
+
+  function wrapTrainingBox(block, label, className) {
+    if (block.dataset.trainingBox === "true") {
+      return null;
+    }
+
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    details.className = "moose-training-collapsible card-panel " + className;
+    details.style.padding = "0.75rem 1rem";
+    details.style.margin = "1rem 0";
+    summary.textContent = label;
+    summary.style.cursor = "pointer";
+    summary.style.fontWeight = "600";
+
+    block.parentNode.insertBefore(details, block);
+    details.appendChild(summary);
+    details.appendChild(block);
+    block.dataset.trainingBox = "true";
+    return details;
+  }
+
   function completionKey(checkId) {
     return STORAGE_PREFIX + checkId;
   }
@@ -1126,7 +1232,7 @@
     const headerRow = document.createElement("tr");
     const body = document.createElement("tbody");
 
-    ["Column", "Expected", "Actual", "Absolute difference", "Result"]
+    ["Column", "Your value", "Result"]
       .forEach(function (label) {
         const cell = document.createElement("th");
         cell.textContent = label;
@@ -1140,9 +1246,7 @@
       const row = document.createElement("tr");
       const values = [
         comparison.name,
-        formatValue(comparison.expected),
         formatValue(comparison.actual),
-        formatValue(comparison.difference),
         comparison.passed ? "Pass" : "Fail",
       ];
 
