@@ -177,7 +177,7 @@
     completion.className = "moose-training-sequence-completion";
     completion.hidden = true;
     completionText.textContent =
-      "Step 1 is complete. All four substeps have been recorded in this browser.";
+      "This exercise is complete. All substeps have been recorded in this browser.";
     completionText.style.color = "#2e7d32";
     completion.appendChild(completionText);
 
@@ -319,7 +319,7 @@
               ? "Continue to Substep " + (index + 2)
               : overallComplete
                 ? "Show completion summary"
-                : "Complete Step 1";
+                : "Complete this exercise";
         } else {
           step.guidance.textContent =
             "Complete the required check" +

@@ -48,7 +48,7 @@ applications, and quality-assurance evidence.
 | [P4: Fuel Pellet–Gap–Cladding Heat Transfer](tutorials/training/fundamentals/p04_fuel_rod_gap.md) | Axisymmetric fuel geometry and gap resistance | P1 and Step 5 | Available (draft) |
 | [P5: Heat-Transfer QA and Verification](tutorials/training/fundamentals/p05_qa_vv.md) | Requirements, gold files, TestHarness, and CIVET evidence | Any completed professional exercise | Planned |
 
-!training progress id=heat-transfer-professional title='Professional track progress' items='heat-transfer-p01-complete heat-transfer-p02-complete heat-transfer-p03-complete heat-transfer-p04-complete heat-transfer-p05-complete'
+!training progress id=heat-transfer-professional title='Professional track progress' items='heat-transfer-p01-complete heat-transfer-p02-complete heat-transfer-p03-complete heat-transfer-p04-complete'
 
 ## Progress and direct access
 
@@ -57,7 +57,4 @@ Passing an exercise's final checker records that exercise in browser's
 appropriate track, without requiring earlier exercises to be marked
 complete first.
 
-!training progress id=heat-transfer-overall title='Heat Transfer (all tracks)' items='heat-transfer-step01-complete heat-transfer-step02-complete heat-transfer-step03-complete heat-transfer-step04-complete heat-transfer-step05-complete heat-transfer-step06-complete heat-transfer-g01-complete heat-transfer-g02-complete heat-transfer-g03-complete heat-transfer-g04-complete heat-transfer-p01-complete heat-transfer-p02-complete heat-transfer-p03-complete heat-transfer-p04-complete heat-transfer-p05-complete'
-
-See that exercise's hints-and-solutions page for the specific
-derivation and a note on what to check if a real run disagrees with it.
+!training progress id=heat-transfer-overall title='Heat Transfer (all tracks)' items='heat-transfer-step01-complete heat-transfer-step02-complete heat-transfer-step03-complete heat-transfer-step04-complete heat-transfer-step05-complete heat-transfer-step06-complete heat-transfer-g01-complete heat-transfer-g02-complete heat-transfer-g03-complete heat-transfer-g04-complete heat-transfer-p01-complete heat-transfer-p02-complete heat-transfer-p03-complete heat-transfer-p04-complete'

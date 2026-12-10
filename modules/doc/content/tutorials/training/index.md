@@ -19,7 +19,7 @@ engineering applications.
 
 Under construction (14 exercises available).
 
-!training progress id=heat-transfer-overall title='Heat Transfer' items='heat-transfer-step01-complete heat-transfer-step02-complete heat-transfer-step03-complete heat-transfer-step04-complete heat-transfer-step05-complete heat-transfer-step06-complete heat-transfer-g01-complete heat-transfer-g02-complete heat-transfer-g03-complete heat-transfer-g04-complete heat-transfer-p01-complete heat-transfer-p02-complete heat-transfer-p03-complete heat-transfer-p04-complete heat-transfer-p05-complete' embedded=true
+!training progress id=heat-transfer-overall title='Heat Transfer' items='heat-transfer-step01-complete heat-transfer-step02-complete heat-transfer-step03-complete heat-transfer-step04-complete heat-transfer-step05-complete heat-transfer-step06-complete heat-transfer-g01-complete heat-transfer-g02-complete heat-transfer-g03-complete heat-transfer-g04-complete heat-transfer-p01-complete heat-transfer-p02-complete heat-transfer-p03-complete heat-transfer-p04-complete' embedded=true
 !style-end!
 !col-end!
 
