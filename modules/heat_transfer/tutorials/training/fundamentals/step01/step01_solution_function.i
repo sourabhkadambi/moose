@@ -76,6 +76,12 @@
     variable = T
     point = '0.100 0.010 0'
   []
+  [q_x]
+    type = SideDiffusiveFluxAverage
+    variable = T
+    boundary = right
+    diffusivity = thermal_conductivity
+  []
 []
 
 [Executioner]
