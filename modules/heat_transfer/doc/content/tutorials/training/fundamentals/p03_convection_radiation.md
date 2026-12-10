@@ -11,15 +11,11 @@ After completing this exercise, you should be able to:
 - explain, with real numbers, why radiation becomes increasingly
   important relative to convection as temperature rises.
 
-## A note on this exercise's values and object names
+## A note on this exercise's values
 
-This exercise reuses Step 5's exact method (reducing the nonlinear
-boundary energy balance to a single solvable equation) and carries the
-exact same object-name uncertainty Step 5 already documented --
-`ConvectiveHeatFluxBC` and this exercise's radiative boundary condition
-are this project's best-effort guess at the correct MOOSE object names,
-not independently confirmed. See `gold/PROVENANCE.md` for the full
-derivation.
+This exercise reuses Step 5's method, reducing the nonlinear boundary energy
+balance to a single equation. MOOSE output for the starting input agrees with
+the values found that way. See `gold/PROVENANCE.md` for the derivation.
 
 ## The problem
 
@@ -27,8 +23,8 @@ This exercise asks Step 5's same question at a much higher temperature:
 a bar held at 800 K on one end (rather than Step 5's 500 K), losing heat
 through BOTH convection and radiation at the other end. At this higher
 temperature, radiation's `T^4` scaling makes it contribute roughly HALF
-of the total heat loss -- a much larger share than at Step 5's more
-moderate temperature, and directly relevant to the kind of elevated
+of the total heat loss -- a larger share than at 500 K, and directly
+relevant to the kind of elevated
 temperatures found in nuclear fuel performance applications.
 
 !listing modules/heat_transfer/tutorials/training/fundamentals/p03/p03_start.i caption=Starting input file for P3.
@@ -48,9 +44,10 @@ convective and radiative heat fluxes separately.
 
 !training! substep id=p03-substep-2 title='Compare radiations share at two different temperatures' requires='heat-transfer-p03-substep02'
 
-Using Step 5's own 500 K result and this exercise's 800 K result,
-compute what fraction of total heat loss radiation contributes at each
-temperature. Confirm radiation's share is noticeably larger at 800 K.
+Make a copy of this exercise's input with the hot end at 500 K, so that
+only the temperature differs between the two runs. For both runs, compute
+what fraction of the total heat loss radiation contributes. Confirm
+radiation's share is noticeably larger at 800 K.
 
 !training placeholder-check id=heat-transfer-p03-substep02 question='Compute radiations fractional share of total heat loss at both temperatures and confirm it increases at the higher one, then enter the development unlock code to continue.'
 
@@ -58,7 +55,7 @@ temperature. Confirm radiation's share is noticeably larger at 800 K.
 
 !training! substep id=p03-substep-3 title='Vary emissivity' requires='heat-transfer-p03-substep03-low heat-transfer-p03-substep03-high'
 
-Make two copies, one with emissivity reduced to 0.3 (a polished or
+Make two copies, one with `emissivity_function` reduced to 0.3 (a polished or
 reflective surface) and one with it increased to 0.9 (a rough, highly
 radiating surface). Record the surface temperature for each.
 
@@ -73,7 +70,7 @@ radiating surface). Record the surface temperature for each.
 Using the baseline (Substep 1) case, record the full five-point
 temperature profile.
 
-!training csv-check id=heat-transfer-p03-substep04 gold=modules/heat_transfer/tutorials/training/fundamentals/p03/gold/p03_solution_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+!training csv-check id=heat-transfer-p03-substep04 gold=modules/heat_transfer/tutorials/training/fundamentals/p03/gold/p03_start_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
 
 !training-end!
 

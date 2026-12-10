@@ -44,10 +44,10 @@
     heat_transfer_coefficient = 20
   []
   [radiative]
-    type = RadiativeHeatFluxBC
+    type = FunctionRadiativeBC
     variable = T
     boundary = right
-    emissivity = 0.8
+    emissivity_function = 0.8
     Tinfinity = 300
   []
 []

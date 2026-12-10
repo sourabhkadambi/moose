@@ -1,0 +1,34 @@
+[Tests]
+  issues = '#00000'
+  design = 'tutorials/training/fundamentals/p03_convection_radiation.md'
+  [p03]
+    requirement = 'The heat-transfer training shall provide reference solutions for steady conduction with combined convective and radiative heat loss '
+    [e08]
+      type = CSVDiff
+      input = p03_start.i
+      csvdiff = p03_start_out.csv
+      detail = 'at the baseline emissivity, '
+    []
+    [e03]
+      type = CSVDiff
+      input = p03_start.i
+      cli_args = 'BCs/radiative/emissivity_function=0.3 Outputs/file_base=p03_e03_out'
+      csvdiff = p03_e03_out.csv
+      detail = 'at a low emissivity, '
+    []
+    [e09]
+      type = CSVDiff
+      input = p03_start.i
+      cli_args = 'BCs/radiative/emissivity_function=0.9 Outputs/file_base=p03_e09_out'
+      csvdiff = p03_e09_out.csv
+      detail = 'at a high emissivity, '
+    []
+    [hot500]
+      type = CSVDiff
+      input = p03_start.i
+      cli_args = 'BCs/hot_end/value=500 Outputs/file_base=p03_hot500_out'
+      csvdiff = p03_hot500_out.csv
+      detail = 'and with a cooler hot end.'
+    []
+  []
+[]

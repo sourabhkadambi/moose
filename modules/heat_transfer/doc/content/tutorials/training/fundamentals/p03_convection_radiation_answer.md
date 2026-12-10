@@ -18,7 +18,7 @@ exercise) is meant to demonstrate quantitatively.
 
 | Case | Surface T (K) | Radiation's share of total loss |
 | - | -: | -: |
-| 500 K hot end (Step 5-style) | 453.7098 | 33.6% |
+| 500 K hot end (this input with the hot end at 500 K) | 453.7098 | 33.6% |
 | 800 K hot end (this exercise, baseline) | 651.5873 | 52.6% |
 | 800 K, eps=0.3 | 686.3557 | - |
 | 800 K, eps=0.9 | 646.0330 | - |
@@ -26,8 +26,7 @@ exercise) is meant to demonstrate quantitatively.
 Full profile (baseline case): 800.0000, 762.8968, 725.7936, 688.6905,
 651.5873.
 
-See `gold/PROVENANCE.md` for the full derivation, and Step 5's own
-`gold/PROVENANCE.md` for the shared object-name uncertainty both
-exercises carry.
+These values agree with MOOSE output for the starting input. See
+`gold/PROVENANCE.md` for the full derivation.
 
 !content pagination previous=tutorials/training/fundamentals/p03_convection_radiation.md next=tutorials/training/fundamentals/p04_fuel_rod_gap.md
