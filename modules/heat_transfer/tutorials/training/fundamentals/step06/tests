@@ -21,7 +21,14 @@
       input = step06_solution.i
       cli_args = "Materials/thermal/expression='10 * (1 + 0.01 * (T - 300))' BCs/right/value=800 Outputs/file_base=step06_a01_wide_out"
       csvdiff = step06_a01_wide_out.csv
-      detail = 'and for a strong dependence over a wide temperature range.'
+      detail = 'for a strong dependence over a wide temperature range, '
+    []
+    [am002]
+      type = CSVDiff
+      input = step06_solution.i
+      cli_args = "Materials/thermal/expression='10 * (1 - 0.002 * (T - 300))' Outputs/file_base=step06_am002_out"
+      csvdiff = step06_am002_out.csv
+      detail = 'and for a conductivity that falls with temperature.'
     []
   []
 []
