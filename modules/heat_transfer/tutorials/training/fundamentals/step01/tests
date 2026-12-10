@@ -1,14 +1,47 @@
 [Tests]
-  [step01_solution]
-    type = CSVDiff
-    input = step01_solution.i
-    csvdiff = step01_solution_out.csv
-    requirement = 'The heat-transfer training shall provide a verified constant-temperature boundary solution for Step 1.'
-  []
-  [step01_solution_function]
-    type = CSVDiff
-    input = step01_solution_function.i
-    csvdiff = step01_solution_function_out.csv
-    requirement = 'The heat-transfer training shall provide a verified function-based boundary solution for Step 1.'
+  issues = '#00000'
+  design = 'tutorials/training/fundamentals/step01.md'
+  [step01]
+    requirement = 'The heat-transfer training shall provide reference solutions for steady one-dimensional conduction between fixed temperatures '
+    [baseline]
+      type = CSVDiff
+      input = step01_solution.i
+      csvdiff = step01_solution_out.csv
+      detail = 'for the baseline boundary temperatures, '
+    []
+    [function]
+      type = CSVDiff
+      input = step01_solution_function.i
+      csvdiff = step01_solution_function_out.csv
+      detail = 'with the boundary temperature supplied by a function, '
+    []
+    [right350]
+      type = CSVDiff
+      input = step01_solution.i
+      cli_args = 'BCs/right/value=350 Outputs/file_base=step01_right350_out'
+      csvdiff = step01_right350_out.csv
+      detail = 'with a lower right-boundary temperature, '
+    []
+    [right450]
+      type = CSVDiff
+      input = step01_solution.i
+      cli_args = 'BCs/right/value=450 Outputs/file_base=step01_right450_out'
+      csvdiff = step01_right450_out.csv
+      detail = 'with a higher right-boundary temperature, '
+    []
+    [k20]
+      type = CSVDiff
+      input = step01_solution.i
+      cli_args = 'Materials/thermal/thermal_conductivity=20 Outputs/file_base=step01_k20_out'
+      csvdiff = step01_k20_out.csv
+      detail = 'with a doubled thermal conductivity, '
+    []
+    [reversed]
+      type = CSVDiff
+      input = step01_solution.i
+      cli_args = 'BCs/left/value=400 BCs/right/value=300 Outputs/file_base=step01_reversed_out'
+      csvdiff = step01_reversed_out.csv
+      detail = 'and with the boundary temperatures reversed.'
+    []
   []
 []
