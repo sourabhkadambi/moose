@@ -62,27 +62,69 @@ Galerkin method is locally conservative", Journal of Computational Physics
 
 ## Guided exercise
 
+Each substep has one check. The hint can be opened at any time. The solution for
+a substep opens after its check is passed.
+
 !training sequence id=heat-transfer-g04 title='G4 progress' completion=heat-transfer-g04-complete next=index.html next_label='Return to the roadmap'
 
 !training! substep id=g04-substep-1 title='Baseline conservation check' requires='heat-transfer-g04-substep01'
 
 Run `g04_start.i` as given. Add `residual_left` and `residual_right`, and
 compare the magnitude of the sum with `heat_generated`. Then add `flux_left`
-and `flux_right` and compare again. Enter the magnitude of the residual-based
-sum.
+and `flux_right` and compare again.
 
-!training check id=heat-transfer-g04-substep01 question='Enter the magnitude of residual_left plus residual_right.' answer=1256.6369 tolerance=0.01 reveal=g04_conservation_answer.html
+Upload the CSV file of this run.
+
+!style! class=moose-training-hint
+
+The residual-based values are negative, because heat leaves the domain at
+both boundaries. Compare magnitudes.
+
+!style-end!
+
+!training csv-check id=heat-transfer-g04-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/g04/gold/g04_start_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+| Quantity | Value on the 20-element mesh |
+| - | -: |
+| `heat_generated` | 1256.6369 |
+| `residual_left + residual_right` | -1256.6369 |
+| `flux_left + flux_right` | 1251.4763 |
+
+The residual-based sum matches the generated heat. The gradient-based sum is
+0.4 percent low. `heat_generated` is itself evaluated with the element
+quadrature rule: the exact integral of the source is 1256.6371.
+
+!style-end!
 
 !training-end!
 
 !training! substep id=g04-substep-2 title='Double the source and confirm conservation still holds' requires='heat-transfer-g04-substep02'
 
-Make a copy with the source function's amplitude doubled (change `100`
-to `200` inside the `sin(...)` expression's leading coefficient, i.e.
-`986960.4401` becomes `1973920.8802`). The residual-based sum should double
-and still match `heat_generated`.
+Make a copy with the source function's amplitude doubled (`986960.4401`
+becomes `1973920.8802`). The residual-based sum should double and still
+match `heat_generated`.
 
-!training check id=heat-transfer-g04-substep02 question='Enter the magnitude of residual_left plus residual_right for the doubled-amplitude case.' answer=2513.2738 tolerance=0.02
+Upload the CSV file of this run.
+
+!style! class=moose-training-hint
+
+Every term in this problem is proportional to the amplitude of the source.
+
+!style-end!
+
+!training csv-check id=heat-transfer-g04-substep02 gold=modules/heat_transfer/tutorials/training/fundamentals/g04/gold/g04_sin2_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+| Quantity | Value |
+| - | -: |
+| `heat_generated` | 2513.2738 |
+| `residual_left + residual_right` | -2513.2738 |
+| `flux_left + flux_right` | 2502.9525 |
+
+!style-end!
 
 !training-end!
 
@@ -93,22 +135,62 @@ constant source: set the expression of `source_fn` to `800000`. The
 residual-based balance should hold here too, for a completely different
 source profile. Note what the gradient-based sum reports for this case.
 
-!training check id=heat-transfer-g04-substep03 question='Enter the magnitude of residual_left plus residual_right for the constant-source case.' answer=1600.0 tolerance=0.01
+Upload the CSV file of this run.
+
+!style! class=moose-training-hint
+
+For a constant source the generated heat is the source times the volume of
+the bar, which is 0.1 long and 0.02 high.
+
+!style-end!
+
+!training csv-check id=heat-transfer-g04-substep03 gold=modules/heat_transfer/tutorials/training/fundamentals/g04/gold/g04_const_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+| Quantity | Value |
+| - | -: |
+| `heat_generated` | 1600.0000 |
+| `residual_left + residual_right` | -1600.0000 |
+| `flux_left + flux_right` | 1520.0000 |
+
+The residual-based sum matches the generated heat on every mesh. The
+gradient-based sum is 5 percent low on this mesh and only approaches the
+generated heat as the mesh is refined: 1440 on 10 elements and 1520 on 20.
+For the sinusoidal source it is 1236.08, 1251.48 and 1255.35 on 10, 20 and
+40 elements.
+
+!style-end!
 
 !training-end!
 
 !training! substep id=g04-substep-4 title='Reflect on what this check is, and is not, good for' requires='heat-transfer-g04-substep04'
 
-This check would catch a genuinely broken source term or an incorrectly
-specified boundary condition -- if the two sides of this balance did not
-match, something would be clearly wrong. It would NOT, by itself, tell
-you whether your solution is accurate at any individual point: a mesh far
-too coarse to resolve the true solution shape could, in principle, still
-conserve energy globally while being quite wrong pointwise. Explain why a
-conservation check and a pointwise accuracy check (like G1's or G3's) are
+This check would catch a broken source term or an incorrectly specified
+boundary condition. If the two sides of the balance did not match, something
+would be clearly wrong. It would NOT, by itself, tell you whether your
+solution is accurate at any individual point: a mesh far too coarse to
+resolve the true solution shape still conserves energy globally. Explain why
+a conservation check and a pointwise accuracy check (like G1's or G3's) are
 complementary, not substitutes for each other.
 
+!style! class=moose-training-hint
+
+Ask what each check can fail to notice.
+
+!style-end!
+
 !training placeholder-check id=heat-transfer-g04-substep04 question='Answer the reflection question above, then enter the development unlock code to continue.'
+
+!style! class=moose-training-solution
+
+A conservation check shows that the source, the boundary conditions and the
+assembly are consistent with each other, on any mesh. It says nothing about
+how well the temperature field is resolved. An accuracy check against a
+reference shows how well the field is resolved, but only where it samples.
+Each can pass while the other fails, so they test different things.
+
+!style-end!
 
 !training-end!
 
