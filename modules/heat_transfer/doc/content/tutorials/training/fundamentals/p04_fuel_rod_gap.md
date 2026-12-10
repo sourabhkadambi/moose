@@ -25,8 +25,7 @@ models also account for radiative heat transfer across the gap,
 contact conductance once the gap closes enough for surfaces to touch,
 and the gas's own evolving composition and conductivity as fission gases
 mix with the initial helium fill gas over a fuel rod's operating
-lifetime. This simplification is explicit, not hidden -- see
-`gold/PROVENANCE.md` for the full discussion.
+lifetime. This simplification is explicit, not hidden.
 
 This is also the first exercise in this module using axisymmetric geometry,
 set with `coord_type = RZ` in the `[Mesh]` block. The x coordinate is then

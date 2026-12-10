@@ -22,8 +22,7 @@ is the benchmark's own reference solution at 32 seconds. The check in
 Substep 1 grades what MOOSE computes for the input as given, 36.89, which is
 0.8 percent above the target. MOOSE's own published verification of this
 benchmark reports results from 1.9 percent below to 10.1 percent above the
-target, depending on mesh and element choice. See `gold/PROVENANCE.md` for
-the specification.
+target, depending on mesh and element choice.
 
 ## The problem
 

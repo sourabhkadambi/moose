@@ -14,8 +14,15 @@ After completing this exercise, you should be able to:
 
 Although conductivity depends on temperature, this problem has an exact
 closed-form solution through the classical Kirchhoff transform, and MOOSE
-output for the reference input agrees with it. See `gold/PROVENANCE.md` for
-the derivation. The nonlinear iteration counts mentioned in the substeps are
+output for the reference input agrees with it. For the conductivity
+$k(T)=k_0\left[1+a(T-300)\right]$, with 300 at the left end and $T_R$ at the
+right end, the temperature at position $x$ is the root between the two
+boundary temperatures of
+
+!equation
+(T-300)+\frac{a}{2}(T-300)^2=\frac{x}{L}\left[(T_R-300)+\frac{a}{2}(T_R-300)^2\right].
+
+The nonlinear iteration counts mentioned in the substeps are
 observations and are not graded, because they depend on solver settings.
 
 `DerivativeParsedMaterial`, used below, defines a material property from a

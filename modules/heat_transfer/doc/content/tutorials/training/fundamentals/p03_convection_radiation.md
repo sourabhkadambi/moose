@@ -15,7 +15,8 @@ After completing this exercise, you should be able to:
 
 This exercise reuses Step 5's method, reducing the nonlinear boundary energy
 balance to a single equation. MOOSE output for the starting input agrees with
-the values found that way. See `gold/PROVENANCE.md` for the derivation.
+the values found that way. The equation is the surface energy balance given
+in Step 5, with the hot boundary at 800 K.
 
 ## The problem
 

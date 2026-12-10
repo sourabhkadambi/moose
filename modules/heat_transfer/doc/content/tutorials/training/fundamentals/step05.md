@@ -16,8 +16,15 @@ Despite radiation's nonlinear `T^4` dependence, this problem reduces to a
 single nonlinear equation in one unknown, the right-boundary surface
 temperature, because there is no volumetric source and the left boundary is a
 fixed value. The expected values were found by solving that equation, and
-they agree with MOOSE output for the reference inputs. See
-`gold/PROVENANCE.md` for the derivation.
+they agree with MOOSE output for the reference inputs. The equation is the
+energy balance at the surface, where the heat conducted to the surface equals
+the heat leaving by convection and radiation:
+
+!equation
+k\frac{T_{left}-T_s}{L}=h\left(T_s-T_\infty\right)+\varepsilon\sigma\left(T_s^4-T_\infty^4\right).
+
+Here $T_s$ is the surface temperature, and the temperature in the bar is the
+straight line from $T_{left}$ to $T_s$.
 
 ## Starting input
 

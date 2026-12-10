@@ -19,7 +19,7 @@ The reference in this exercise is a classical closed-form series solution, a
 standard result in heat transfer texts, not a numerical result. The checks
 below grade what MOOSE computes. The exercise is to compare that with the
 analytic reference and to explain the difference, which is time-stepping
-error. See `gold/PROVENANCE.md` for the series and how it was evaluated.
+error. The series is given in the next section.
 
 ## The problem
 
