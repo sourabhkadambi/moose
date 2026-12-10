@@ -60,66 +60,141 @@ try negating it rather than assuming the rest of the derivation is wrong.
 
 ## Guided exercise
 
+Each substep has one check. The hint can be opened at any time. The solution for
+a substep opens after its check is passed.
+
 !training sequence id=heat-transfer-step03 title='Step 3 progress' completion=heat-transfer-step03-complete next=step04.html next_label='Continue to Step 4'
 
-!training! substep id=step03-substep-1 title='Add the volumetric source' requires='heat-transfer-step03-substep01 heat-transfer-step03-substep01-flux'
+!training! substep id=step03-substep-1 title='Add the volumetric source' requires='heat-transfer-step03-substep01'
 
 Add a `BodyForce` kernel to reproduce a peak (midpoint) temperature of
 400 K, with both boundaries held at 300 K as given. By symmetry, the
 peak occurs exactly at the midpoint of the bar.
 
-Run your modified input and select the resulting CSV file.
-
-!training csv-check id=heat-transfer-step03-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/step03/gold/step03_solution_out.csv columns='T_x000 T_x025 T_x050 T_x075 T_x100' absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer03.html
-
 By symmetry, exactly half of the total heat generated in the bar leaves
-through each boundary, so the exact wall flux is `Q*L/2`, which is 40000 W/m^2
-here. The `q_left` postprocessor does not report exactly that value.
-`SideDiffusiveFluxAverage` evaluates the temperature gradient inside the
-element next to the boundary, and with linear elements that gradient belongs
-to the middle of the element rather than to the wall. On this mesh (`nx` 20)
-MOOSE reports 38000. Doubling `nx` halves the difference: 39000 with `nx` 40
-and 39500 with `nx` 80. The sampled temperatures are not affected.
+through each boundary, so the exact wall flux is `Q*L/2`. The `q_left`
+postprocessor does not report exactly that value. `SideDiffusiveFluxAverage`
+evaluates the temperature gradient inside the element next to the boundary,
+and with linear elements that gradient belongs to the middle of the element
+rather than to the wall. Compare the two when you have your result.
 
-Enter the magnitude of `q_left` that your run reports.
+Run your modified input and upload the resulting CSV file.
 
-!training check id=heat-transfer-step03-substep01-flux question='Enter the magnitude of q_left (in W/m^2) that MOOSE reports for this case.' answer=38000 tolerance=1
+!style! class=moose-training-hint
+
+#### Physics
+
+With a uniform source `Q` and both ends held at `T0`, the steady solution is
+the parabola `T(x) = T0 + Q/(2k) * x * (L - x)`. Its peak, at the midpoint, is
+`T0 + Q*L^2/(8k)`. Solve that for the source that gives a peak of 400 K.
+
+#### MOOSE system
+
+A volumetric source is a `BodyForce` kernel in the `[Kernels]` block, beside
+the existing `HeatConduction` kernel. It needs the variable and the source
+`value`. A positive value adds heat.
+
+!style-end!
+
+!training csv-check id=heat-transfer-step03-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/step03/gold/step03_solution_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+!listing modules/heat_transfer/tutorials/training/fundamentals/step03/step03_solution.i caption=Reference Step 3 solution.
+
+The source is `8k * (T_peak - T0) / L^2`, which is 80 times 100 divided by
+0.01, or 800000. The profile is 300, 375, 400, 375, 300.
+
+The exact wall flux is `Q*L/2`, or 40000. On this mesh (`nx` 20) `q_left`
+reports 38000, which is `Q*(L - h)/2` with `h` the element length. Doubling
+`nx` halves the difference: 39000 with `nx` 40 and 39500 with `nx` 80. The
+sampled temperatures are exact at the nodes on every mesh.
+
+!style-end!
 
 !training-end!
 
-!training! substep id=step03-substep-2 title='Change the source strength' requires='heat-transfer-step03-substep02-low heat-transfer-step03-substep02-high'
+!training! substep id=step03-substep-2 title='Change the source strength' requires='heat-transfer-step03-substep02'
 
 Keep both boundaries fixed at 300 K, and make two more copies of your input
-with different `BodyForce` values. Predict the peak temperature using the
-same relationship you used to choose the Substep 1 source strength, then
-confirm it against your run.
+with `BodyForce` values of 400000 and 1200000. Predict the peak temperature
+using the same relationship you used to choose the Substep 1 source strength,
+then confirm it against your runs.
 
-Enter the computed peak temperature for a source of 400000.
+Upload the CSV file of the case with a source of 400000.
 
-!training check id=heat-transfer-step03-substep02-low question='Enter the computed peak temperature when the volumetric source is 400000.' answer=350 tolerance=0.01
+!style! class=moose-training-hint
 
-Enter the computed peak temperature for a source of 1200000.
+The temperature rise above 300 K is proportional to the source strength.
 
-!training check id=heat-transfer-step03-substep02-high question='Enter the computed peak temperature when the volumetric source is 1200000.' answer=450 tolerance=0.01
+!style-end!
+
+!training csv-check id=heat-transfer-step03-substep02 gold=modules/heat_transfer/tutorials/training/fundamentals/step03/gold/step03_q400000_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+| Volumetric source | Peak temperature | Exact wall flux `Q*L/2` | `q_left` reported with `nx` 20 |
+| -: | -: | -: | -: |
+| 400000 | 350 | 20000 | 19000 |
+| 800000 (baseline) | 400 | 40000 | 38000 |
+| 1200000 | 450 | 60000 | 57000 |
+
+Doubling the source doubles the temperature rise above the boundary value,
+not the peak temperature itself.
+
+!style-end!
 
 !training-end!
 
 !training! substep id=step03-substep-3 title='Heat balance at a different source strength' requires='heat-transfer-step03-substep03'
 
-Using your Substep 2 "high" case (source value 1200000), predict the exact
-wall flux with the same reasoning as Substep 1, and predict what `q_left`
-will report on this mesh. Then enter the magnitude of `q_left` from that run.
+Using your case with a source of 1200000, predict the exact wall flux with
+the same reasoning as Substep 1, and predict what `q_left` will report on
+this mesh.
 
-!training check id=heat-transfer-step03-substep03 question='Enter the magnitude of q_left (in W/m^2) that MOOSE reports when the volumetric source is 1200000.' answer=57000 tolerance=1
+Upload the CSV file of that run.
+
+!style! class=moose-training-hint
+
+The exact wall flux is `Q*L/2`. `q_left` uses the gradient half an element
+away from the wall, so it reports `Q*(L - h)/2`, where `h` is the element
+length, 0.005 on this mesh.
+
+!style-end!
+
+!training csv-check id=heat-transfer-step03-substep03 gold=modules/heat_transfer/tutorials/training/fundamentals/step03/gold/step03_q1200000_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+The exact wall flux is 60000. `q_left` reports 57000 on this mesh. The peak
+temperature is 450.
+
+!style-end!
 
 !training-end!
 
 !training! substep id=step03-substep-4 title='Full-profile validation' requires='heat-transfer-step03-substep04'
 
-Set the volumetric source to 1600000 — a value not used in any previous
-substep — and validate the complete five-point temperature profile.
+Set the volumetric source to 1600000, a value not used in any previous
+substep, and validate the complete five-point temperature profile.
 
-!training csv-check id=heat-transfer-step03-substep04 gold=modules/heat_transfer/tutorials/training/fundamentals/step03/gold/step03_q1600000_out.csv columns='T_x000 T_x025 T_x050 T_x075 T_x100' absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer03.html
+Upload the CSV file of this run.
+
+!style! class=moose-training-hint
+
+This is twice the baseline source, so every temperature rise above 300 K is
+twice the baseline rise.
+
+!style-end!
+
+!training csv-check id=heat-transfer-step03-substep04 gold=modules/heat_transfer/tutorials/training/fundamentals/step03/gold/step03_q1600000_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+The profile is 300, 450, 500, 450, 300. The exact wall flux is 80000, and
+`q_left` reports 76000 on this mesh.
+
+!style-end!
 
 !training-end!
 
