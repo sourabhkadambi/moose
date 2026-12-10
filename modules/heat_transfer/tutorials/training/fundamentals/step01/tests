@@ -1,0 +1,39 @@
+[Tests]
+  issues = '#00000'
+  design = 'tutorials/training/fundamentals/step01.md'
+  [step01]
+    requirement = 'The heat-transfer training shall provide reference solutions for steady one-dimensional conduction between fixed temperatures '
+    [baseline]
+      type = CSVDiff
+      input = step01_solution.i
+      csvdiff = step01_solution_out.csv
+      detail = 'for the baseline model, '
+    []
+    [function]
+      type = CSVDiff
+      input = step01_solution_function.i
+      csvdiff = step01_solution_function_out.csv
+      detail = 'with the boundary temperature supplied by a function, '
+    []
+    [long]
+      type = CSVDiff
+      input = step01_solution.i
+      cli_args = 'Mesh/bar/xmax=0.2 Mesh/bar/nx=40 Outputs/file_base=step01_long_out'
+      csvdiff = step01_long_out.csv
+      detail = 'with a bar of twice the length at the same element size, '
+    []
+    [k20]
+      type = CSVDiff
+      input = step01_solution.i
+      cli_args = 'Materials/thermal/thermal_conductivity=20 Outputs/file_base=step01_k20_out'
+      csvdiff = step01_k20_out.csv
+      detail = 'with a doubled thermal conductivity, '
+    []
+    [flux]
+      type = CSVDiff
+      input = step01_solution_flux.i
+      csvdiff = step01_solution_flux_out.csv
+      detail = 'and with the heat flux through the right boundary reported.'
+    []
+  []
+[]
