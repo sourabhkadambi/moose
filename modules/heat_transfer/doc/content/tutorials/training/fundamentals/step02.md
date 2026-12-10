@@ -57,36 +57,66 @@ provides additional usage context.
 
 ## Guided exercise
 
+Each substep has one check. The hint can be opened at any time. The solution for
+a substep opens after its check is passed.
+
 !training sequence id=heat-transfer-step02 title='Step 2 progress' completion=heat-transfer-step02-complete next=step03.html next_label='Continue to Step 3'
 
-!training! substep id=step02-substep-1 title='Reproduce the baseline with a flux boundary condition' requires='heat-transfer-step02-substep01 heat-transfer-step02-substep01-flux'
+!training! substep id=step02-substep-1 title='Reproduce the baseline with a flux boundary condition' requires='heat-transfer-step02-substep01'
 
 Add a `NeumannBC` to the `right` boundary. For this kernel, the Neumann
 `value` prescribes `k * dT/dx` at that boundary (the outward normal there
 points in `+x`). Choose the value that reproduces Step 1's baseline profile
-exactly — the same bar, the same 300 K/400 K endpoints, but with the right
+exactly: the same bar, the same 300 K and 400 K endpoints, but with the right
 end now driven by a flux instead of a fixed temperature.
 
-Run your modified input and select the resulting CSV file.
+Because there is no volumetric source anywhere in this bar, the heat flux is
+the same everywhere along its length. The heat that enters through the right
+boundary leaves through the left boundary, where the `q_left` postprocessor
+reports it.
 
-!training csv-check id=heat-transfer-step02-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/step02/gold/step02_solution_out.csv columns='T_x000 T_x025 T_x050 T_x075 T_x100' absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer02.html
+Run your modified input and upload the resulting CSV file.
 
-Because there is no volumetric source anywhere in this bar, the heat flux
-is the same constant value everywhere along its length — whatever flux
-leaves through the right boundary must equal the flux leaving through the
-left boundary. Enter the **magnitude** (always positive, regardless of
-sign convention) of the `q_left` postprocessor from your CSV output.
+!style! class=moose-training-hint
 
-!training check id=heat-transfer-step02-substep01-flux question='Enter the magnitude of q_left (in W/m^2) for this case.' answer=10000 tolerance=0.1
+#### Physics
+
+With no source the temperature gradient is constant, as in Step 1. Work out
+the gradient that takes the bar from 300 K to 400 K over its length, and
+multiply it by the conductivity.
+
+#### MOOSE system
+
+A prescribed flux is a `NeumannBC` in the `[BCs]` block. It needs the
+variable, the boundary and the value.
+
+!style-end!
+
+!training csv-check id=heat-transfer-step02-substep01 gold=modules/heat_transfer/tutorials/training/fundamentals/step02/gold/step02_solution_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+!listing modules/heat_transfer/tutorials/training/fundamentals/step02/step02_solution.i caption=Reference Step 2 solution (reproduces the Step 1 baseline).
+
+The value is `k * (T(L) - T(0)) / L`, which is 10 times 100 divided by 0.1,
+or 10000. The profile is 300, 325, 350, 375, 400, and `q_left` reports 10000.
+
+Step 1's `q_x` is -10000 for this same case, and the `NeumannBC` value here is
+10000, with the opposite sign. They describe the same heat flow. `q_x` is the flux in the `+x`
+direction. The `NeumannBC` value is the heat entering the bar through the
+boundary where it is applied, and `q_left` is the heat leaving through the
+left boundary.
+
+!style-end!
 
 !training-end!
 
-!training! substep id=step02-substep-2 title='Change the magnitude of the flux' requires='heat-transfer-step02-substep02-low heat-transfer-step02-substep02-high'
+!training! substep id=step02-substep-2 title='Change the magnitude of the flux' requires='heat-transfer-step02-substep02'
 
-Keep the validated Substep 1 file, and make two more copies with different
-`NeumannBC` values on the right boundary. Before each run, predict the
-midpoint temperature using the same linear relationship you just used to
-choose the Substep 1 flux value, then confirm it against your run.
+Keep the validated Substep 1 file, and make two more copies with `NeumannBC`
+values of 5000 and 15000 on the right boundary. Before each run, predict the
+midpoint temperature using the same linear relationship you used to choose the
+Substep 1 value, then confirm it against your run.
 
 | Run | Right-boundary flux value | Predicted midpoint | Computed midpoint |
 | --- | --- | --- | --- |
@@ -94,44 +124,87 @@ choose the Substep 1 flux value, then confirm it against your run.
 | Baseline (Substep 1) | 10000 | 350 | 350 |
 | Higher flux | 15000 | | |
 
-Enter the computed midpoint temperature when the flux value is 5000.
+Upload the CSV file of the case with a flux value of 15000.
 
-!training check id=heat-transfer-step02-substep02-low question='Enter the computed midpoint temperature when the right-boundary flux value is 5000.' answer=325 tolerance=0.01
+!style! class=moose-training-hint
 
-Enter the computed midpoint temperature when the flux value is 15000.
+The gradient is the flux value divided by the conductivity. The midpoint is
+half the bar length away from the end that is fixed at 300 K.
 
-!training check id=heat-transfer-step02-substep02-high question='Enter the computed midpoint temperature when the right-boundary flux value is 15000.' answer=375 tolerance=0.01
+!style-end!
+
+!training csv-check id=heat-transfer-step02-substep02 gold=modules/heat_transfer/tutorials/training/fundamentals/step02/gold/step02_flux15000_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+| Right-boundary flux value | Midpoint temperature | Right-boundary temperature | `q_left` |
+| -: | -: | -: | -: |
+| 5000 | 325 | 350 | 5000 |
+| 10000 (baseline) | 350 | 400 | 10000 |
+| 15000 | 375 | 450 | 15000 |
+
+The heat leaving through the left boundary equals the heat entering through
+the right boundary in every case, which is steady-state energy conservation.
+
+!style-end!
 
 !training-end!
 
-!training! substep id=step02-substep-3 title='The insulated limit' requires='heat-transfer-step02-substep03-midpoint heat-transfer-step02-substep03-right'
+!training! substep id=step02-substep-3 title='The insulated limit' requires='heat-transfer-step02-substep03'
 
-Set the right-boundary `NeumannBC` value to exactly 0 — an explicitly
+Set the right-boundary `NeumannBC` value to exactly 0, an explicitly
 insulated boundary. This is the same physical condition as the starting
-input's missing boundary (no boundary condition specified is also zero
-flux for this kernel), so you should see the same result either way.
+input's missing boundary: for this kernel, a boundary with no boundary
+condition also has zero flux.
 
 With one end fixed at 300 K, no source anywhere in the bar, and zero flux
-at the other end, nothing drives a temperature gradient. Predict the
-temperature everywhere in the bar before you run this case.
+at the other end, predict the temperature everywhere in the bar before you
+run this case.
 
-Enter the computed midpoint temperature.
+Upload the CSV file of this run.
 
-!training check id=heat-transfer-step02-substep03-midpoint question='Enter the computed midpoint temperature when the right-boundary flux value is 0.' answer=300 tolerance=0.01
+!style! class=moose-training-hint
 
-Enter the computed temperature at the right boundary itself.
+Nothing in this case drives a temperature gradient. Ask what the profile must
+look like if no heat enters or leaves at the right end.
 
-!training check id=heat-transfer-step02-substep03-right question='Enter the computed temperature at the right boundary when the flux value is 0.' answer=300 tolerance=0.01
+!style-end!
+
+!training csv-check id=heat-transfer-step02-substep03 gold=modules/heat_transfer/tutorials/training/fundamentals/step02/gold/step02_flux0_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+Every sampled temperature is 300, and `q_left` is zero. MOOSE prints a
+`q_left` of about one millionth, which is round-off in the solve. Running the
+starting input with no right boundary condition gives the same result.
+
+!style-end!
 
 !training-end!
 
 !training! substep id=step02-substep-4 title='Full-profile validation' requires='heat-transfer-step02-substep04'
 
-Set the right-boundary `NeumannBC` value to 8000 — a value not used in any
-previous substep — and validate the complete five-point temperature
-profile, not just the midpoint.
+Set the right-boundary `NeumannBC` value to 8000, a value not used in any
+previous substep, and validate the complete five-point temperature profile
+and the heat flux.
 
-!training csv-check id=heat-transfer-step02-substep04 gold=modules/heat_transfer/tutorials/training/fundamentals/step02/gold/step02_flux8000_out.csv columns='T_x000 T_x025 T_x050 T_x075 T_x100' absolute_tolerance=0.01 relative_tolerance=1e-8 reveal=answer02.html
+Upload the CSV file of this run.
+
+!style! class=moose-training-hint
+
+Use the same relationship as before: the gradient is the flux value divided
+by the conductivity.
+
+!style-end!
+
+!training csv-check id=heat-transfer-step02-substep04 gold=modules/heat_transfer/tutorials/training/fundamentals/step02/gold/step02_flux8000_out.csv absolute_tolerance=0.01 relative_tolerance=1e-8
+
+!style! class=moose-training-solution
+
+The gradient is 800 per unit length, so the profile is 300, 320, 340, 360,
+380, and `q_left` reports 8000.
+
+!style-end!
 
 !training-end!
 
