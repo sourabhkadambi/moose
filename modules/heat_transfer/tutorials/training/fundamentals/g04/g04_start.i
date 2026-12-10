@@ -9,6 +9,10 @@
   []
 []
 
+[Problem]
+  extra_tag_vectors = 'heat'
+[]
+
 [Variables]
   [T]
   []
@@ -25,11 +29,27 @@
   [conduction]
     type = HeatConduction
     variable = T
+    extra_vector_tags = 'heat'
   []
   [source]
     type = BodyForce
     variable = T
     function = source_fn
+    extra_vector_tags = 'heat'
+  []
+[]
+
+[AuxVariables]
+  [heat_residual]
+  []
+[]
+
+[AuxKernels]
+  [heat_residual]
+    type = TagVectorAux
+    variable = heat_residual
+    v = T
+    vector_tag = heat
   []
 []
 
@@ -67,6 +87,20 @@
     variable = T
     boundary = right
     diffusivity = thermal_conductivity
+  []
+  [residual_left]
+    type = NodalSum
+    variable = heat_residual
+    boundary = left
+  []
+  [residual_right]
+    type = NodalSum
+    variable = heat_residual
+    boundary = right
+  []
+  [heat_generated]
+    type = FunctionElementIntegral
+    function = source_fn
   []
 []
 

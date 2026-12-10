@@ -1,0 +1,27 @@
+[Tests]
+  issues = '#00000'
+  design = 'tutorials/training/fundamentals/g04_conservation.md'
+  [g04]
+    requirement = 'The heat-transfer training shall report the boundary heat flow by a gradient-based and a residual-based method and the heat generated '
+    [sin]
+      type = CSVDiff
+      input = g04_start.i
+      csvdiff = g04_start_out.csv
+      detail = 'for a sinusoidal source, '
+    []
+    [sin2]
+      type = CSVDiff
+      input = g04_start.i
+      cli_args = "Functions/source_fn/expression='1973920.8802 * sin(pi*x/0.1)' Outputs/file_base=g04_sin2_out"
+      csvdiff = g04_sin2_out.csv
+      detail = 'for a sinusoidal source of twice the amplitude, '
+    []
+    [const]
+      type = CSVDiff
+      input = g04_start.i
+      cli_args = 'Functions/source_fn/expression=800000 Outputs/file_base=g04_const_out'
+      csvdiff = g04_const_out.csv
+      detail = 'and for a constant source.'
+    []
+  []
+[]
